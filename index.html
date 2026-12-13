@@ -684,17 +684,17 @@
             <div class="strip-col">
               <div class="col-header">ROLL A</div>
               <div class="photo-slot" data-roll="1" data-index="0">
-                <img id="img-r1-0" alt="Roll A Frame 1" class="hidden" />
+                <img id="img-r1-0" alt="Roll A Frame 1" crossorigin="anonymous" class="hidden" />
                 <div class="slot-placeholder"><span>A1</span><small>Roll A</small></div>
                 <span class="stamp-corner">❄️</span>
               </div>
               <div class="photo-slot" data-roll="1" data-index="1">
-                <img id="img-r1-1" alt="Roll A Frame 2" class="hidden" />
+                <img id="img-r1-1" alt="Roll A Frame 2" crossorigin="anonymous" class="hidden" />
                 <div class="slot-placeholder"><span>A2</span><small>Roll A</small></div>
                 <span class="stamp-corner">🎄</span>
               </div>
               <div class="photo-slot" data-roll="1" data-index="2">
-                <img id="img-r1-2" alt="Roll A Frame 3" class="hidden" />
+                <img id="img-r1-2" alt="Roll A Frame 3" crossorigin="anonymous" class="hidden" />
                 <div class="slot-placeholder"><span>A3</span><small>Roll A</small></div>
                 <span class="stamp-corner">✨</span>
               </div>
@@ -705,17 +705,17 @@
             <div class="strip-col">
               <div class="col-header">ROLL B</div>
               <div class="photo-slot" data-roll="2" data-index="0">
-                <img id="img-r2-0" alt="Roll B Frame 1" class="hidden" />
+                <img id="img-r2-0" alt="Roll B Frame 1" crossorigin="anonymous" class="hidden" />
                 <div class="slot-placeholder"><span>B1</span><small>Partner</small></div>
                 <span class="stamp-corner">🎁</span>
               </div>
               <div class="photo-slot" data-roll="2" data-index="1">
-                <img id="img-r2-1" alt="Roll B Frame 2" class="hidden" />
+                <img id="img-r2-1" alt="Roll B Frame 2" crossorigin="anonymous" class="hidden" />
                 <div class="slot-placeholder"><span>B2</span><small>Partner</small></div>
                 <span class="stamp-corner">⭐</span>
               </div>
               <div class="photo-slot" data-roll="2" data-index="2">
-                <img id="img-r2-2" alt="Roll B Frame 3" class="hidden" />
+                <img id="img-r2-2" alt="Roll B Frame 3" crossorigin="anonymous" class="hidden" />
                 <div class="slot-placeholder"><span>B3</span><small>Partner</small></div>
                 <span class="stamp-corner">🔔</span>
               </div>
@@ -739,6 +739,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import { getStorage, ref, uploadString, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDwGIHFHn2UV0BhzaUtPKGg6YTfhgaVUYQ",
@@ -753,6 +754,7 @@
     const app = initializeApp(firebaseConfig);
     try { getAnalytics(app); } catch (_) {}
     const db = getFirestore(app);
+    const storage = getStorage(app);
 
     const params = new URLSearchParams(window.location.search);
     let sessionId = params.get("session");
@@ -848,6 +850,19 @@
     const STORAGE_KEY = `northpole_booth_${state.sessionId}`;
     const localChannel = "BroadcastChannel" in window ? new BroadcastChannel(STORAGE_KEY) : null;
 
+    async function uploadFrameToStorage(rollLetter, slotIdx, dataUrl) {
+      if (!dataUrl || dataUrl.startsWith("http")) return dataUrl;
+      try {
+        const path = `photobooth/${state.sessionId}/roll_${rollLetter}_${slotIdx}_${Date.now()}.jpg`;
+        const storageRef = ref(storage, path);
+        await uploadString(storageRef, dataUrl, "data_url");
+        return await getDownloadURL(storageRef);
+      } catch (err) {
+        console.warn("Storage upload fallback to dataUrl:", err);
+        return dataUrl;
+      }
+    }
+
     async function saveSessionState() {
       const payload = {
         sessionId: state.sessionId,
@@ -871,9 +886,9 @@
         el.syncStatusPill.className = "sync-pill cloud-online";
       } catch (err) {
         console.error("Firestore save error:", err);
-        el.syncStatusPill.textContent = "⚠️ Sync Error";
+        el.syncStatusPill.textContent = "⚠️ Check Rules";
         el.syncStatusPill.className = "sync-pill cloud-warn";
-        showToast("⚠️ Enable Firestore in Firebase Console (test mode).");
+        showToast("⚠️ Enable Firestore & Storage in Firebase Console.");
       }
     }
 
@@ -909,8 +924,12 @@
       if (!data) return;
       const wasCompleted = state.completed;
 
-      state.roll1Photos = data.roll1Photos || [null, null, null];
-      state.roll2Photos = data.roll2Photos || [null, null, null];
+      if (Array.isArray(data.roll1Photos)) {
+        state.roll1Photos = data.roll1Photos.map((p, idx) => p || state.roll1Photos[idx] || null);
+      }
+      if (Array.isArray(data.roll2Photos)) {
+        state.roll2Photos = data.roll2Photos.map((p, idx) => p || state.roll2Photos[idx] || null);
+      }
       state.roll1Locked = Boolean(data.roll1Locked);
       state.completed = Boolean(data.completed);
 
@@ -926,7 +945,7 @@
 
       if (!wasCompleted && state.completed && !state.celebrated) {
         state.celebrated = true;
-        showToast("🎄 Roll B Complete! Full Twin-Roll Strip unlocked!");
+        showToast("🎄 Roll B Complete! Both rolls are now together!");
         playHolidayChime();
       }
       renderAll();
@@ -989,14 +1008,14 @@
       setTimeout(() => el.flashOverlay.classList.remove("flash"), 80);
 
       const canvas = document.createElement("canvas");
-      canvas.width = 560;
-      canvas.height = 420;
+      canvas.width = 800;
+      canvas.height = 600;
       const ctx = canvas.getContext("2d");
       ctx.filter = FILTERS[state.filter] || "none";
 
       if (state.stream && el.video.readyState >= 2) {
-        const vw = el.video.videoWidth || 560;
-        const vh = el.video.videoHeight || 420;
+        const vw = el.video.videoWidth || 800;
+        const vh = el.video.videoHeight || 600;
         const targetRatio = 4 / 3;
         let sx = 0, sy = 0, sw = vw, sh = vh;
         if (vw / vh > targetRatio) { sw = vh * targetRatio; sx = (vw - sw) / 2; }
@@ -1014,7 +1033,7 @@
         return;
       }
 
-      storeCapturedPhoto(canvas.toDataURL("image/jpeg", 0.72));
+      storeCapturedPhoto(canvas.toDataURL("image/jpeg", 0.85));
     }
 
     function handleFileUpload(file) {
@@ -1024,16 +1043,16 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement("canvas");
-          canvas.width = 560;
-          canvas.height = 420;
+          canvas.width = 800;
+          canvas.height = 600;
           const ctx = canvas.getContext("2d");
           ctx.filter = FILTERS[state.filter] || "none";
           const targetRatio = 4 / 3;
           let sx = 0, sy = 0, sw = img.width, sh = img.height;
           if (img.width / img.height > targetRatio) { sw = img.height * targetRatio; sx = (img.width - sw) / 2; }
           else { sh = img.width / targetRatio; sy = (img.height - sh) / 2; }
-          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 560, 420);
-          storeCapturedPhoto(canvas.toDataURL("image/jpeg", 0.72));
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 800, 600);
+          storeCapturedPhoto(canvas.toDataURL("image/jpeg", 0.85));
         };
         img.src = e.target.result;
       };
@@ -1042,9 +1061,10 @@
 
     async function storeCapturedPhoto(dataUrl) {
       const targetArray = state.activeRole === "A" ? state.roll1Photos : state.roll2Photos;
-      const capturedSlotNumber = state.selectedSlot + 1;
-      targetArray[state.selectedSlot] = dataUrl;
+      const slotIndex = state.selectedSlot;
+      const capturedSlotNumber = slotIndex + 1;
 
+      targetArray[slotIndex] = dataUrl;
       const nextEmpty = targetArray.findIndex((p) => p === null);
       if (nextEmpty !== -1) state.selectedSlot = nextEmpty;
 
@@ -1058,7 +1078,26 @@
       }
 
       renderAll();
+
+      // Upload image to Firebase Storage and save URL to Firestore
+      const cloudUrl = await uploadFrameToStorage(state.activeRole, slotIndex, dataUrl);
+      targetArray[slotIndex] = cloudUrl;
       await saveSessionState();
+    }
+
+    async function loadCorsSafeImage(src) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = () => {
+          const fallbackImg = new Image();
+          fallbackImg.onload = () => resolve(fallbackImg);
+          fallbackImg.onerror = () => resolve(null);
+          fallbackImg.src = src;
+        };
+        img.src = src;
+      });
     }
 
     async function renderHighResStripCanvas() {
@@ -1122,35 +1161,35 @@
       return canvas;
     }
 
-    function drawPhotoSlotOnCanvas(ctx, dataUrl, x, y, w, h, label, isDark, stamp) {
-      return new Promise((resolve) => {
-        ctx.save();
-        roundRect(ctx, x, y, w, h, 14, false, false);
-        ctx.clip();
-        if (dataUrl) {
-          const img = new Image();
-          img.onload = () => {
-            ctx.drawImage(img, x, y, w, h);
-            if (stamp) { ctx.font = "34px serif"; ctx.textAlign = "right"; ctx.fillText(stamp, x + w - 16, y + h - 16); }
-            ctx.restore();
-            ctx.strokeStyle = "#d4af37"; ctx.lineWidth = 3;
-            roundRect(ctx, x, y, w, h, 14, false, true);
-            resolve();
-          };
-          img.onerror = () => resolve();
-          img.src = dataUrl;
-        } else {
-          ctx.fillStyle = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)";
-          ctx.fillRect(x, y, w, h);
-          ctx.fillStyle = isDark ? "rgba(255,255,255,0.45)" : "rgba(0,0,0,0.4)";
-          ctx.font = "700 32px Georgia, serif"; ctx.textAlign = "center";
-          ctx.fillText(label, x + w / 2, y + h / 2 + 10);
-          ctx.restore();
-          ctx.strokeStyle = "rgba(139,30,36,0.4)"; ctx.lineWidth = 2;
-          roundRect(ctx, x, y, w, h, 14, false, true);
-          resolve();
+    async function drawPhotoSlotOnCanvas(ctx, dataUrl, x, y, w, h, label, isDark, stamp) {
+      ctx.save();
+      roundRect(ctx, x, y, w, h, 14, false, false);
+      ctx.clip();
+
+      const img = dataUrl ? await loadCorsSafeImage(dataUrl) : null;
+      if (img) {
+        ctx.drawImage(img, x, y, w, h);
+        if (stamp) {
+          ctx.font = "34px serif";
+          ctx.textAlign = "right";
+          ctx.fillText(stamp, x + w - 16, y + h - 16);
         }
-      });
+        ctx.restore();
+        ctx.strokeStyle = "#d4af37";
+        ctx.lineWidth = 3;
+        roundRect(ctx, x, y, w, h, 14, false, true);
+      } else {
+        ctx.fillStyle = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)";
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = isDark ? "rgba(255,255,255,0.45)" : "rgba(0,0,0,0.4)";
+        ctx.font = "700 32px Georgia, serif";
+        ctx.textAlign = "center";
+        ctx.fillText(label, x + w / 2, y + h / 2 + 10);
+        ctx.restore();
+        ctx.strokeStyle = "rgba(139,30,36,0.4)";
+        ctx.lineWidth = 2;
+        roundRect(ctx, x, y, w, h, 14, false, true);
+      }
     }
 
     function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
@@ -1304,7 +1343,7 @@
       state.roll1Locked = true;
       renderAll();
       await saveSessionState();
-      showToast("🎁 Roll A saved to Firebase! Send Link 2 to your partner.");
+      showToast("🎁 Roll A locked! Send Link 2 to your partner.");
     });
 
     el.editRoll1Btn.addEventListener("click", async () => {
