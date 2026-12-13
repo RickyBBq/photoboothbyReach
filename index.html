@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f291e" />
-  <title>North Pole Twin-Roll Photobooth • Long-Distance Christmas Studio</title>
+  <title>North Pole 6-Photo Photobooth • Shared Session Studio</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -176,18 +176,14 @@
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
-      letter-spacing: 0.03em;
-    }
-
-    .badge-roll1 {
       background: rgba(139, 30, 36, 0.85);
       border: 1px solid rgba(255, 180, 180, 0.35);
       color: #fff;
     }
 
-    .badge-roll2 {
+    .role-badge.user2 {
       background: rgba(212, 175, 55, 0.2);
-      border: 1px solid var(--gold-500);
+      border-color: var(--gold-500);
       color: var(--gold-200);
     }
 
@@ -211,19 +207,12 @@
     .btn:active:not(:disabled) { transform: scale(0.97); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-sm { padding: 8px 12px; font-size: 0.82rem; border-radius: 10px; }
-    .btn-lg { padding: 15px 22px; font-size: 1rem; border-radius: 14px; }
 
     .btn-gold {
       background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
       color: #1a1302;
       font-weight: 700;
       box-shadow: 0 6px 20px rgba(212, 175, 55, 0.3);
-    }
-
-    .btn-emerald {
-      background: linear-gradient(135deg, #1f6b4b, #144d35);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.18);
     }
 
     .btn-outline-gold {
@@ -261,12 +250,12 @@
       backdrop-filter: blur(12px);
     }
 
-    .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .eyebrow { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; color: var(--gold-400); margin-bottom: 4px; }
     .card-title { margin: 0; font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.25rem, 2.5vw, 1.6rem); color: #fff; }
     .card-desc { margin: 8px 0 16px; font-size: 0.9rem; line-height: 1.5; color: var(--text-muted); }
 
-    .slot-pills { display: flex; gap: 6px; }
+    .slot-pills { display: flex; gap: 6px; flex-wrap: wrap; }
     .slot-pill {
       width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
       font-size: 0.85rem; font-weight: 700; background: rgba(255, 255, 255, 0.08);
@@ -284,17 +273,25 @@
     #cameraVideo { width: 100%; height: 100%; object-fit: cover; display: block; }
     #cameraVideo.mirrored { transform: scaleX(-1); }
 
+    .grid-guide {
+      position: absolute; inset: 0; pointer-events: none; z-index: 2;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+      background-size: 33.333% 33.333%;
+    }
+
     .countdown-overlay {
       position: absolute; inset: 0; display: grid; place-items: center;
       font-family: "Cinzel Decorative", serif; font-size: clamp(4rem, 12vw, 6.5rem);
       font-weight: 900; color: var(--gold-200); background: rgba(0, 0, 0, 0.35);
-      text-shadow: 0 6px 25px rgba(0, 0, 0, 0.8);
+      text-shadow: 0 6px 25px rgba(0, 0, 0, 0.8); z-index: 3;
     }
 
-    .flash-overlay { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity 0.35s ease-out; }
+    .flash-overlay { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity 0.35s ease-out; z-index: 4; }
     .flash-overlay.flash { opacity: 0.95; transition: none; }
 
-    .vf-top-controls { position: absolute; top: 10px; right: 10px; display: flex; gap: 8px; z-index: 4; }
+    .vf-top-controls { position: absolute; top: 10px; right: 10px; display: flex; gap: 8px; z-index: 5; }
     .icon-btn {
       width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.25);
       background: rgba(8, 24, 17, 0.78); color: #fff; display: grid; place-items: center;
@@ -305,7 +302,7 @@
     .camera-fallback {
       position: absolute; inset: 0; display: flex; flex-direction: column;
       align-items: center; justify-content: center; gap: 10px; padding: 20px;
-      text-align: center; background: rgba(8, 24, 17, 0.94); z-index: 3;
+      text-align: center; background: rgba(8, 24, 17, 0.94); z-index: 4;
     }
     .fallback-icon { font-size: 2.2rem; }
 
@@ -318,7 +315,7 @@
     }
     .filter-chip.active { background: var(--cranberry-600); border-color: var(--gold-400); color: #fff; }
 
-    .shutter-controls { margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 20px; }
+    .shutter-controls { margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
     .shutter-btn {
       width: 74px; height: 74px; border-radius: 50%; border: 3px solid var(--gold-400);
       background: transparent; padding: 4px; cursor: pointer; transition: transform 0.15s ease;
@@ -331,56 +328,19 @@
     }
     .shutter-core { font-size: 1.55rem; }
 
-    .complete-bar {
-      margin-top: 16px; padding: 14px 16px; border-radius: 14px;
-      background: rgba(212, 175, 55, 0.14); border: 1px solid var(--gold-500);
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    .share-box {
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(212, 175, 55, 0.45);
     }
-    .complete-bar-text { display: flex; flex-direction: column; gap: 2px; font-size: 0.86rem; }
-    .complete-bar-text span { color: var(--text-muted); font-size: 0.8rem; }
 
-    .share-badge {
-      display: inline-block; padding: 5px 11px; border-radius: 999px;
-      background: rgba(212, 175, 55, 0.18); border: 1px solid var(--gold-500);
-      color: var(--gold-200); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; margin-bottom: 10px;
-    }
-    .badge-complete { background: rgba(30, 111, 76, 0.35); border-color: #4ad295; color: #b7f7d8; }
-
-    .link-box {
-      padding: 14px; border-radius: 14px; background: rgba(0, 0, 0, 0.28);
-      border: 1px solid rgba(255, 255, 255, 0.12); margin-bottom: 12px;
-    }
-    .link-box.highlight-gold { border-color: var(--gold-500); background: rgba(212, 175, 55, 0.08); }
-    .link-box-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.74rem; }
-    .link-tag { font-weight: 700; color: var(--text-muted); }
-    .link-tag.tag-gold { color: var(--gold-400); }
-    .link-hint { color: var(--text-muted); }
-    .link-input-row { display: flex; gap: 8px; }
-    .link-input-row input, #captionInput {
+    .share-row { display: flex; gap: 8px; margin-top: 8px; }
+    .share-row input, #captionInput {
       flex: 1; min-width: 0; background: rgba(8, 24, 17, 0.9);
       border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px;
       padding: 10px 12px; color: #fff; font-family: inherit; font-size: 0.85rem;
     }
-    .quick-share-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-
-    .waiting-banner {
-      display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px;
-      background: rgba(139, 30, 36, 0.28); border: 1px solid rgba(255, 180, 180, 0.25);
-      font-size: 0.84rem; margin: 12px 0;
-    }
-    .pulse-dot {
-      width: 10px; height: 10px; border-radius: 50%; background: var(--gold-400);
-      flex-shrink: 0; animation: pulse 1.4s infinite;
-    }
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(232, 201, 102, 0.7); }
-      70% { box-shadow: 0 0 0 10px rgba(232, 201, 102, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(232, 201, 102, 0); }
-    }
-
-    .share-footer-actions { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .btn-download { width: 100%; margin-bottom: 12px; font-size: 1.02rem; }
-    .completed-secondary-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
     .mini-title { margin: 0 0 12px; font-size: 1rem; color: var(--gold-200); }
     .form-row { margin-bottom: 14px; }
@@ -400,6 +360,14 @@
     .swatch-peppermint { background: repeating-linear-gradient(45deg, #b22730, #b22730 4px, #fff 4px, #fff 8px); }
     .swatch-midnight { background: #111c33; }
 
+    .sticker-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .sticker-chip {
+      width: 38px; height: 38px; border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06);
+      font-size: 1.1rem; display: grid; place-items: center; cursor: pointer;
+    }
+
+    .toggles-stack { display: flex; flex-direction: column; gap: 10px; }
     .checkbox-row { display: flex; align-items: center; gap: 9px; font-size: 0.85rem; color: var(--text-muted); cursor: pointer; }
 
     .preview-sticky { position: sticky; top: 16px; }
@@ -409,7 +377,7 @@
     .photostrip {
       border-radius: 16px; padding: 16px 14px 18px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
-      border: 2px solid rgba(212, 175, 55, 0.55);
+      border: 2px solid rgba(212, 175, 55, 0.65);
       transition: background 0.25s ease, color 0.25s ease;
     }
 
@@ -442,7 +410,8 @@
     }
     .photo-slot.filled { border-style: solid; border-color: rgba(212, 175, 55, 0.75); }
     .photo-slot.selected-slot { box-shadow: 0 0 0 3px var(--cranberry-500); }
-    .photo-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-slot img { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .photostrip.fit-contain .photo-slot img { object-fit: contain; background: rgba(0, 0, 0, 0.16); }
 
     .slot-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0.65; }
     .slot-placeholder span { font-family: "Playfair Display", serif; font-weight: 700; font-size: 1rem; }
@@ -466,18 +435,16 @@
       .header-inner { flex-direction: column; align-items: flex-start; }
       .header-actions { width: 100%; justify-content: space-between; }
       .card { padding: 15px; border-radius: 16px; }
-      .shutter-controls { gap: 14px; }
+      .shutter-controls { gap: 12px; }
       .shutter-btn { width: 68px; height: 68px; }
-      .completed-secondary-actions { grid-template-columns: 1fr; }
-      .btn-block-mobile { width: 100%; }
-      .link-input-row { flex-direction: column; }
+      .share-row { flex-direction: column; }
     }
   </style>
 </head>
 <body>
   <canvas id="snowCanvas" aria-hidden="true"></canvas>
 
-  <div class="string-lights" aria-hidden="true">
+  <div class="string-lights" id="stringLightsBar" aria-hidden="true">
     <div class="light-wire"></div>
     <div class="bulbs" id="stringLightsRow"></div>
   </div>
@@ -489,42 +456,45 @@
       <div class="brand">
         <span class="brand-crest">🎄</span>
         <div>
-          <h1 class="brand-title">North Pole Twin-Roll</h1>
-          <p class="brand-subtitle">Long-Distance Multi-User Christmas Studio</p>
+          <h1 class="brand-title">North Pole 6-Photo Booth</h1>
+          <p class="brand-subtitle">Shared Two-User Holiday Strip</p>
         </div>
       </div>
 
       <div class="header-actions">
         <span id="syncStatusPill" class="sync-pill">Connecting...</span>
-        <span id="roleBadge" class="role-badge badge-roll1">Roll A • Creator</span>
-        <button id="soloTestBtn" class="btn btn-ghost btn-sm" title="Switch rolls on one device">🧪 Solo Test</button>
-        <button id="newBoothBtn" class="btn btn-outline-gold btn-sm">+ New Strip</button>
+        <span id="roleBadge" class="role-badge">User 1 • Photos 1–3</span>
+        <button id="newSessionBtn" class="btn btn-outline-gold btn-sm">+ New Session</button>
       </div>
     </div>
   </header>
 
   <main class="studio-shell">
     <section class="booth-panel">
-      <div id="cameraView" class="card booth-card">
+      <div class="card booth-card">
         <div class="card-header">
           <div>
-            <span id="stepEyebrow" class="eyebrow">ROLL A • YOUR 3 POSES</span>
-            <h2 id="stepTitle" class="card-title">Step 1: Snap Roll A (3 Photos)</h2>
+            <span id="roleEyebrow" class="eyebrow">USER 1 • SLOTS 1–3</span>
+            <h2 id="activeSlotHeading" class="card-title">Frame 1 of 6</h2>
           </div>
           <div class="slot-pills" id="slotPills">
             <span class="slot-pill active" data-slot="0">1</span>
             <span class="slot-pill" data-slot="1">2</span>
             <span class="slot-pill" data-slot="2">3</span>
+            <span class="slot-pill" data-slot="3">4</span>
+            <span class="slot-pill" data-slot="4">5</span>
+            <span class="slot-pill" data-slot="5">6</span>
           </div>
         </div>
 
-        <p id="stepDesc" class="card-desc">
-          Capture 3 festive photos for the left side of the strip. Once Roll A is done, share Link 2 so your friend on another phone or PC can take Roll B!
+        <p id="slotDesc" class="card-desc">
+          Take your photos, then share the invite link with User 2 so they can add their photos to the same strip in real time.
         </p>
 
         <div class="viewfinder-wrap">
           <div class="viewfinder-frame">
             <video id="cameraVideo" autoplay playsinline muted class="mirrored"></video>
+            <div id="gridGuide" class="grid-guide hidden"></div>
             <div id="countdownOverlay" class="countdown-overlay hidden">3</div>
             <div id="flashOverlay" class="flash-overlay"></div>
 
@@ -540,6 +510,7 @@
           </div>
 
           <div class="vf-top-controls">
+            <button id="gridToggleBtn" class="icon-btn" title="Toggle Grid" aria-label="Toggle grid">#</button>
             <button id="switchCameraBtn" class="icon-btn" title="Switch Front/Back Camera" aria-label="Switch camera">🔄</button>
             <button id="mirrorToggleBtn" class="icon-btn active" title="Toggle Mirror" aria-label="Toggle mirror">🪞</button>
             <label class="icon-btn" title="Upload Photo" aria-label="Upload photo">
@@ -562,91 +533,21 @@
           <button id="shutterBtn" class="shutter-btn" aria-label="Take photo with 3 second timer">
             <span class="shutter-ring"><span class="shutter-core">📸</span></span>
           </button>
-          <button id="retakeCurrentBtn" class="btn btn-ghost" disabled>↺ Retake</button>
-        </div>
-
-        <div id="roll1CompleteBar" class="complete-bar hidden">
-          <div class="complete-bar-text">
-            <strong>🎁 All 3 Roll A frames captured!</strong>
-            <span>Lock Roll A to generate Link 2 for your partner.</span>
-          </div>
-          <button id="lockRoll1Btn" class="btn btn-gold btn-block-mobile">Lock Roll A & Get Link 2 →</button>
-        </div>
-
-        <div id="roll2CompleteBar" class="complete-bar hidden">
-          <div class="complete-bar-text">
-            <strong>🎄 Roll B is complete!</strong>
-            <span>Finish to reveal the full 6-photo strip on both devices.</span>
-          </div>
-          <button id="finishStripBtn" class="btn btn-gold btn-block-mobile">✨ Reveal Twin-Roll Strip</button>
+          <button id="retakeCurrentBtn" class="btn btn-ghost" disabled>↺ Clear Slot</button>
         </div>
       </div>
 
-      <div id="shareView" class="card share-card hidden">
-        <div class="share-badge">🎅 ROLL A LOCKED & UPLOADED</div>
-        <h2 class="card-title">Send Link 2 to Your Partner</h2>
-        <p class="card-desc">
-          When your partner opens <strong>Link 2</strong> on their phone or PC, they will see your 3 Roll A photos on the left and capture Roll B on the right. As soon as they finish their 3rd shot, the complete 6-photo strip appears on <strong>both</strong> devices!
-        </p>
-
-        <div class="link-box highlight-gold">
-          <div class="link-box-header">
-            <span class="link-tag tag-gold">LINK 2 • PARTNER ROLL B</span>
-            <span class="link-hint">Reusable anytime</span>
-          </div>
-          <div class="link-input-row">
-            <input type="text" id="link2Input" readonly aria-label="Invite Link 2 for Roll B" />
-            <button id="copyLink2Btn" class="btn btn-gold btn-sm">Copy Link 2</button>
-          </div>
-          <div class="quick-share-row">
-            <button id="nativeShareBtn" class="btn btn-emerald btn-sm">📲 Share</button>
-            <a id="whatsappShareBtn" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">💬 WhatsApp</a>
-            <a id="telegramShareBtn" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">✈️ Telegram</a>
-          </div>
-        </div>
-
-        <div class="link-box">
-          <div class="link-box-header">
-            <span class="link-tag">LINK 1 • YOUR CREATOR LINK</span>
-            <span class="link-hint">Keep for your view</span>
-          </div>
-          <div class="link-input-row">
-            <input type="text" id="link1Input" readonly aria-label="Creator Link 1" />
-            <button id="copyLink1Btn" class="btn btn-ghost btn-sm">Copy</button>
-          </div>
-        </div>
-
-        <div class="waiting-banner" id="waitingBanner">
-          <span class="pulse-dot"></span>
-          <span id="waitingText">Waiting for partner on Link 2 to snap Roll B (0/3 captured)...</span>
-        </div>
-
-        <div class="share-footer-actions">
-          <button id="editRoll1Btn" class="btn btn-ghost btn-sm">← Edit Roll A Photos</button>
-          <button id="openLink2HereBtn" class="btn btn-outline-gold btn-sm">Open Roll B on This Device →</button>
-        </div>
-      </div>
-
-      <div id="completedView" class="card completed-card hidden">
-        <div class="share-badge badge-complete">✨ TWIN-ROLL COMPLETE!</div>
-        <h2 class="card-title">Your 6-Photo Holiday Strip</h2>
-        <p class="card-desc">
-          Both Roll A and Roll B are synced! Customize your strip caption or frame theme, then download the high-resolution image (1080×1460 PNG).
-        </p>
-
-        <button id="downloadStripBtn" class="btn btn-gold btn-lg btn-download">
-          ⬇️ Download High-Res Photo Strip (PNG)
-        </button>
-
-        <div class="completed-secondary-actions">
-          <button id="shareStripImageBtn" class="btn btn-emerald">📲 Share Image</button>
-          <button id="retakeRoll2FromDoneBtn" class="btn btn-ghost">📸 Retake Roll B</button>
-          <button id="copyLink2FromDoneBtn" class="btn btn-ghost">🔗 Copy Link 2</button>
+      <div class="card share-box">
+        <span class="eyebrow">SHARE WITH ANOTHER USER</span>
+        <h3 class="mini-title">Partner Invite Link (User 2)</h3>
+        <div class="share-row">
+          <input type="text" id="partnerLinkInput" readonly aria-label="Share link for User 2" />
+          <button id="copyPartnerLinkBtn" class="btn btn-gold btn-sm">Copy Link</button>
         </div>
       </div>
 
       <div class="card customize-card">
-        <h3 class="mini-title">🎨 Customize Strip Keepsake</h3>
+        <h3 class="mini-title">🎨 Strip Style & Extras</h3>
 
         <div class="form-row">
           <label for="captionInput" class="field-label">Holiday Caption</label>
@@ -654,7 +555,7 @@
         </div>
 
         <div class="form-row">
-          <span class="field-label">Strip Border Theme</span>
+          <span class="field-label">Strip Theme</span>
           <div class="theme-grid" id="themeGrid">
             <button class="theme-btn active" data-theme="cream"><span class="swatch swatch-cream"></span> Classic Cream</button>
             <button class="theme-btn" data-theme="evergreen"><span class="swatch swatch-evergreen"></span> Holly Green</button>
@@ -663,72 +564,97 @@
           </div>
         </div>
 
-        <label class="checkbox-row">
-          <input type="checkbox" id="stampsToggle" checked />
-          <span>Show festive corner holly & snowflake stamps</span>
-        </label>
+        <div class="form-row">
+          <span class="field-label">Stamp Slot #<span id="stickerTargetNum">1</span></span>
+          <div class="sticker-row" id="stickerRow">
+            <button class="sticker-chip" data-sticker="🎄">🎄</button>
+            <button class="sticker-chip" data-sticker="🎅">🎅</button>
+            <button class="sticker-chip" data-sticker="❄️">❄️</button>
+            <button class="sticker-chip" data-sticker="🎁">🎁</button>
+            <button class="sticker-chip" data-sticker="⭐">⭐</button>
+            <button class="sticker-chip" data-sticker="🦌">🦌</button>
+            <button class="sticker-chip" data-sticker="🍪">🍪</button>
+            <button class="sticker-chip" data-sticker="🔔">🔔</button>
+            <button id="resetSlotStickerBtn" class="btn btn-ghost btn-sm">Reset</button>
+          </div>
+        </div>
+
+        <div class="toggles-stack">
+          <label class="checkbox-row">
+            <input type="checkbox" id="stampsToggle" checked />
+            <span>Show corner holiday stamps</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="fitContainToggle" />
+            <span>Fit full photo inside frame (no crop)</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="snowToggle" checked />
+            <span>Show falling snow & string lights</span>
+          </label>
+        </div>
       </div>
     </section>
 
     <aside class="preview-panel">
       <div class="preview-sticky">
         <div class="preview-header">
-          <span class="preview-label">🎞️ LIVE TWIN-ROLL STRIP</span>
+          <span class="preview-label">🎞️ 6-PHOTO SHARED STRIP</span>
           <button id="quickDownloadBtn" class="btn btn-gold btn-sm">⬇️ Download PNG</button>
         </div>
 
         <div id="photostripPreview" class="photostrip theme-cream" data-theme="cream">
-          <div class="strip-top-ornament">✦ NORTH POLE FILM CO. • NO. 25 ✦</div>
+          <div class="strip-top-ornament">✦ NORTH POLE FILM CO. • 6-SHOT EDITION ✦</div>
 
           <div class="strip-columns">
             <div class="strip-col">
-              <div class="col-header">ROLL A</div>
-              <div class="photo-slot" data-roll="1" data-index="0">
-                <img id="img-r1-0" alt="Roll A Frame 1" crossorigin="anonymous" class="hidden" />
-                <div class="slot-placeholder"><span>A1</span><small>Roll A</small></div>
-                <span class="stamp-corner">❄️</span>
+              <div class="col-header">USER 1 (1–3)</div>
+              <div class="photo-slot selected-slot" data-index="0">
+                <img id="img-slot-0" alt="Photo 1" crossorigin="anonymous" class="hidden" />
+                <div class="slot-placeholder"><span>1</span><small>User 1</small></div>
+                <span class="stamp-corner" id="stamp-0">❄️</span>
               </div>
-              <div class="photo-slot" data-roll="1" data-index="1">
-                <img id="img-r1-1" alt="Roll A Frame 2" crossorigin="anonymous" class="hidden" />
-                <div class="slot-placeholder"><span>A2</span><small>Roll A</small></div>
-                <span class="stamp-corner">🎄</span>
+              <div class="photo-slot" data-index="1">
+                <img id="img-slot-1" alt="Photo 2" crossorigin="anonymous" class="hidden" />
+                <div class="slot-placeholder"><span>2</span><small>User 1</small></div>
+                <span class="stamp-corner" id="stamp-1">🎄</span>
               </div>
-              <div class="photo-slot" data-roll="1" data-index="2">
-                <img id="img-r1-2" alt="Roll A Frame 3" crossorigin="anonymous" class="hidden" />
-                <div class="slot-placeholder"><span>A3</span><small>Roll A</small></div>
-                <span class="stamp-corner">✨</span>
+              <div class="photo-slot" data-index="2">
+                <img id="img-slot-2" alt="Photo 3" crossorigin="anonymous" class="hidden" />
+                <div class="slot-placeholder"><span>3</span><small>User 1</small></div>
+                <span class="stamp-corner" id="stamp-2">✨</span>
               </div>
             </div>
 
             <div class="strip-perforation" aria-hidden="true"></div>
 
             <div class="strip-col">
-              <div class="col-header">ROLL B</div>
-              <div class="photo-slot" data-roll="2" data-index="0">
-                <img id="img-r2-0" alt="Roll B Frame 1" crossorigin="anonymous" class="hidden" />
-                <div class="slot-placeholder"><span>B1</span><small>Partner</small></div>
-                <span class="stamp-corner">🎁</span>
+              <div class="col-header">USER 2 (4–6)</div>
+              <div class="photo-slot" data-index="3">
+                <img id="img-slot-3" alt="Photo 4" crossorigin="anonymous" class="hidden" />
+                <div class="slot-placeholder"><span>4</span><small>User 2</small></div>
+                <span class="stamp-corner" id="stamp-3">🎁</span>
               </div>
-              <div class="photo-slot" data-roll="2" data-index="1">
-                <img id="img-r2-1" alt="Roll B Frame 2" crossorigin="anonymous" class="hidden" />
-                <div class="slot-placeholder"><span>B2</span><small>Partner</small></div>
-                <span class="stamp-corner">⭐</span>
+              <div class="photo-slot" data-index="4">
+                <img id="img-slot-4" alt="Photo 5" crossorigin="anonymous" class="hidden" />
+                <div class="slot-placeholder"><span>5</span><small>User 2</small></div>
+                <span class="stamp-corner" id="stamp-4">⭐</span>
               </div>
-              <div class="photo-slot" data-roll="2" data-index="2">
-                <img id="img-r2-2" alt="Roll B Frame 3" crossorigin="anonymous" class="hidden" />
-                <div class="slot-placeholder"><span>B3</span><small>Partner</small></div>
-                <span class="stamp-corner">🔔</span>
+              <div class="photo-slot" data-index="5">
+                <img id="img-slot-5" alt="Photo 6" crossorigin="anonymous" class="hidden" />
+                <div class="slot-placeholder"><span>6</span><small>User 2</small></div>
+                <span class="stamp-corner" id="stamp-5">🔔</span>
               </div>
             </div>
           </div>
 
           <div class="strip-footer">
             <div id="stripCaptionPreview" class="strip-caption">MERRY CHRISTMAS • 2026</div>
-            <div class="strip-date">DEC 2026 • TWIN-ROLL EDITION</div>
+            <div class="strip-date">DEC 2026 • 6-PHOTO STUDIO</div>
           </div>
         </div>
 
-        <p class="preview-tip">💡 Tap any frame on the strip to select or retake that slot.</p>
+        <p class="preview-tip">💡 Tap any slot (1–6) to select it for shooting, uploading, or stamping.</p>
       </div>
     </aside>
   </main>
@@ -737,9 +663,8 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-    import { getStorage, ref, uploadString, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDwGIHFHn2UV0BhzaUtPKGg6YTfhgaVUYQ",
@@ -752,36 +677,41 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    try { getAnalytics(app); } catch (_) {}
     const db = getFirestore(app);
     const storage = getStorage(app);
 
+    const DEFAULT_STAMPS = ["❄️", "🎄", "✨", "🎁", "⭐", "🔔"];
+
     const params = new URLSearchParams(window.location.search);
     let sessionId = params.get("session");
-    const initialRollParam = (params.get("roll") || "").toUpperCase();
+    const roleParam = params.get("role");
+    const isUser2 = roleParam === "2" || roleParam === "B";
 
     if (!sessionId) {
-      sessionId = generateSessionId();
-      updateUrlParams(sessionId, "A");
+      sessionId = Math.random().toString(36).substring(2, 8).toUpperCase();
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set("session", sessionId);
+      nextUrl.searchParams.set("role", isUser2 ? "2" : "1");
+      window.history.replaceState({}, "", nextUrl.toString());
     }
 
     const state = {
       sessionId,
-      activeRole: initialRollParam === "B" ? "B" : "A",
-      selectedSlot: 0,
-      roll1Photos: [null, null, null],
-      roll2Photos: [null, null, null],
-      roll1Locked: false,
-      completed: false,
+      userSlot: isUser2 ? "user2" : "user1",
+      photos: [null, null, null, null, null, null],
+      stamps: [...DEFAULT_STAMPS],
+      selectedSlot: isUser2 ? 3 : 0,
       caption: "MERRY CHRISTMAS • 2026",
       theme: "cream",
       showStamps: true,
+      fitContain: false,
+      showSnow: true,
+      showGrid: false,
       filter: "none",
       mirrored: true,
       facingMode: "user",
       stream: null,
-      isCountingDown: false,
-      celebrated: false
+      isCountingDown: false
     };
 
     const FILTERS = {
@@ -795,16 +725,18 @@
     const el = {
       syncStatusPill: document.getElementById("syncStatusPill"),
       roleBadge: document.getElementById("roleBadge"),
-      soloTestBtn: document.getElementById("soloTestBtn"),
-      newBoothBtn: document.getElementById("newBoothBtn"),
-      cameraView: document.getElementById("cameraView"),
-      shareView: document.getElementById("shareView"),
-      completedView: document.getElementById("completedView"),
-      stepEyebrow: document.getElementById("stepEyebrow"),
-      stepTitle: document.getElementById("stepTitle"),
-      stepDesc: document.getElementById("stepDesc"),
+      roleEyebrow: document.getElementById("roleEyebrow"),
+      slotDesc: document.getElementById("slotDesc"),
+      newSessionBtn: document.getElementById("newSessionBtn"),
+      partnerLinkInput: document.getElementById("partnerLinkInput"),
+      copyPartnerLinkBtn: document.getElementById("copyPartnerLinkBtn"),
+      activeSlotHeading: document.getElementById("activeSlotHeading"),
+      stickerTargetNum: document.getElementById("stickerTargetNum"),
+      quickDownloadBtn: document.getElementById("quickDownloadBtn"),
       slotPills: document.querySelectorAll(".slot-pill"),
       video: document.getElementById("cameraVideo"),
+      gridGuide: document.getElementById("gridGuide"),
+      gridToggleBtn: document.getElementById("gridToggleBtn"),
       countdownOverlay: document.getElementById("countdownOverlay"),
       flashOverlay: document.getElementById("flashOverlay"),
       cameraFallback: document.getElementById("cameraFallback"),
@@ -818,28 +750,15 @@
       shutterBtn: document.getElementById("shutterBtn"),
       instantSnapBtn: document.getElementById("instantSnapBtn"),
       retakeCurrentBtn: document.getElementById("retakeCurrentBtn"),
-      roll1CompleteBar: document.getElementById("roll1CompleteBar"),
-      lockRoll1Btn: document.getElementById("lockRoll1Btn"),
-      roll2CompleteBar: document.getElementById("roll2CompleteBar"),
-      finishStripBtn: document.getElementById("finishStripBtn"),
-      link1Input: document.getElementById("link1Input"),
-      link2Input: document.getElementById("link2Input"),
-      copyLink1Btn: document.getElementById("copyLink1Btn"),
-      copyLink2Btn: document.getElementById("copyLink2Btn"),
-      nativeShareBtn: document.getElementById("nativeShareBtn"),
-      whatsappShareBtn: document.getElementById("whatsappShareBtn"),
-      telegramShareBtn: document.getElementById("telegramShareBtn"),
-      waitingText: document.getElementById("waitingText"),
-      editRoll1Btn: document.getElementById("editRoll1Btn"),
-      openLink2HereBtn: document.getElementById("openLink2HereBtn"),
-      downloadStripBtn: document.getElementById("downloadStripBtn"),
-      quickDownloadBtn: document.getElementById("quickDownloadBtn"),
-      shareStripImageBtn: document.getElementById("shareStripImageBtn"),
-      retakeRoll2FromDoneBtn: document.getElementById("retakeRoll2FromDoneBtn"),
-      copyLink2FromDoneBtn: document.getElementById("copyLink2FromDoneBtn"),
       captionInput: document.getElementById("captionInput"),
       themeBtns: document.querySelectorAll(".theme-btn"),
+      stickerChips: document.querySelectorAll(".sticker-chip"),
+      resetSlotStickerBtn: document.getElementById("resetSlotStickerBtn"),
       stampsToggle: document.getElementById("stampsToggle"),
+      fitContainToggle: document.getElementById("fitContainToggle"),
+      snowToggle: document.getElementById("snowToggle"),
+      snowCanvas: document.getElementById("snowCanvas"),
+      stringLightsBar: document.getElementById("stringLightsBar"),
       photostripPreview: document.getElementById("photostripPreview"),
       stripCaptionPreview: document.getElementById("stripCaptionPreview"),
       photoSlots: document.querySelectorAll(".photo-slot"),
@@ -847,115 +766,102 @@
       toast: document.getElementById("toast")
     };
 
-    const STORAGE_KEY = `northpole_booth_${state.sessionId}`;
-    const localChannel = "BroadcastChannel" in window ? new BroadcastChannel(STORAGE_KEY) : null;
+    // Step 2 pattern: upload Blob to Cloud Storage, get URL, save to Firestore sessions/{sessionId}
+    async function saveUserPhoto(sessId, fileOrBlob, slotName, slotIdx) {
+      el.syncStatusPill.textContent = "☁️ Uploading...";
+      const storageRef = ref(storage, `sessions/${sessId}/${slotName}_frame_${slotIdx}.jpg`);
+      const snapshot = await uploadBytes(storageRef, fileOrBlob);
+      const downloadURL = await getDownloadURL(snapshot.ref);
 
-    async function uploadFrameToStorage(rollLetter, slotIdx, dataUrl) {
-      if (!dataUrl || dataUrl.startsWith("http")) return dataUrl;
+      const sessionRef = doc(db, "sessions", sessId);
+      const nextPhotos = [...state.photos];
+      nextPhotos[slotIdx] = downloadURL;
+      state.photos = nextPhotos;
+
+      await setDoc(
+        sessionRef,
+        {
+          [slotName]: downloadURL,
+          photos: nextPhotos,
+          caption: state.caption,
+          theme: state.theme,
+          stamps: state.stamps,
+          showStamps: state.showStamps,
+          updatedAt: Date.now()
+        },
+        { merge: true }
+      );
+
+      el.syncStatusPill.textContent = "☁️ Synced";
+      el.syncStatusPill.className = "sync-pill cloud-online";
+      return downloadURL;
+    }
+
+    async function syncSessionMeta() {
       try {
-        const path = `photobooth/${state.sessionId}/roll_${rollLetter}_${slotIdx}_${Date.now()}.jpg`;
-        const storageRef = ref(storage, path);
-        await uploadString(storageRef, dataUrl, "data_url");
-        return await getDownloadURL(storageRef);
+        await setDoc(
+          doc(db, "sessions", state.sessionId),
+          {
+            photos: state.photos,
+            caption: state.caption,
+            theme: state.theme,
+            stamps: state.stamps,
+            showStamps: state.showStamps,
+            updatedAt: Date.now()
+          },
+          { merge: true }
+        );
       } catch (err) {
-        console.warn("Storage upload fallback to dataUrl:", err);
-        return dataUrl;
+        console.error("Meta sync error:", err);
       }
     }
 
-    async function saveSessionState() {
-      const payload = {
-        sessionId: state.sessionId,
-        roll1Photos: state.roll1Photos,
-        roll2Photos: state.roll2Photos,
-        roll1Locked: state.roll1Locked,
-        completed: state.completed,
-        caption: state.caption,
-        theme: state.theme,
-        showStamps: state.showStamps,
-        updatedAt: Date.now()
-      };
-
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
-      if (localChannel) localChannel.postMessage(payload);
-
-      try {
-        el.syncStatusPill.textContent = "☁️ Syncing...";
-        await setDoc(doc(db, "photobooth_sessions", state.sessionId), payload, { merge: true });
-        el.syncStatusPill.textContent = "☁️ Cloud Synced";
-        el.syncStatusPill.className = "sync-pill cloud-online";
-      } catch (err) {
-        console.error("Firestore save error:", err);
-        el.syncStatusPill.textContent = "⚠️ Check Rules";
-        el.syncStatusPill.className = "sync-pill cloud-warn";
-        showToast("⚠️ Enable Firestore & Storage in Firebase Console.");
-      }
-    }
-
-    function initRealtimeSync() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) applyIncomingSessionData(JSON.parse(raw));
-      } catch (_) {}
-
-      if (localChannel) localChannel.onmessage = (e) => applyIncomingSessionData(e.data);
-      window.addEventListener("storage", (e) => {
-        if (e.key === STORAGE_KEY && e.newValue) applyIncomingSessionData(JSON.parse(e.newValue));
-      });
-
-      onSnapshot(
-        doc(db, "photobooth_sessions", state.sessionId),
-        (snapshot) => {
-          el.syncStatusPill.textContent = "☁️ Cloud Live";
+    // Step 3 pattern: real-time listener on sessions/{sessionId}
+    function listenForSessionUpdates(sessId, onSessionData) {
+      const sessionRef = doc(db, "sessions", sessId);
+      return onSnapshot(
+        sessionRef,
+        (docSnap) => {
+          el.syncStatusPill.textContent = "☁️ Live";
           el.syncStatusPill.className = "sync-pill cloud-online";
-          if (snapshot.exists()) {
-            applyIncomingSessionData(snapshot.data());
+          if (docSnap.exists()) {
+            onSessionData(docSnap.data());
           }
         },
         (error) => {
-          console.error("Firestore listener error:", error);
-          el.syncStatusPill.textContent = "⚠️ Check Firestore";
+          console.error("Snapshot error:", error);
+          el.syncStatusPill.textContent = "⚠️ Check Rules";
           el.syncStatusPill.className = "sync-pill cloud-warn";
         }
       );
     }
 
-    function applyIncomingSessionData(data) {
-      if (!data) return;
-      const wasCompleted = state.completed;
-
-      if (Array.isArray(data.roll1Photos)) {
-        state.roll1Photos = data.roll1Photos.map((p, idx) => p || state.roll1Photos[idx] || null);
+    listenForSessionUpdates(state.sessionId, (data) => {
+      if (Array.isArray(data.photos)) {
+        state.photos = data.photos.map((url, idx) => url || state.photos[idx] || null);
       }
-      if (Array.isArray(data.roll2Photos)) {
-        state.roll2Photos = data.roll2Photos.map((p, idx) => p || state.roll2Photos[idx] || null);
+      if (Array.isArray(data.stamps) && data.stamps.length === 6) {
+        state.stamps = data.stamps;
       }
-      state.roll1Locked = Boolean(data.roll1Locked);
-      state.completed = Boolean(data.completed);
-
-      if (data.caption && document.activeElement !== el.captionInput) {
+      if (typeof data.caption === "string" && document.activeElement !== el.captionInput) {
         state.caption = data.caption;
         el.captionInput.value = data.caption;
       }
-      if (data.theme) state.theme = data.theme;
+      if (typeof data.theme === "string") {
+        state.theme = data.theme;
+      }
       if (typeof data.showStamps === "boolean") {
         state.showStamps = data.showStamps;
         el.stampsToggle.checked = data.showStamps;
       }
-
-      if (!wasCompleted && state.completed && !state.celebrated) {
-        state.celebrated = true;
-        showToast("🎄 Roll B Complete! Both rolls are now together!");
-        playHolidayChime();
-      }
       renderAll();
-    }
+    });
 
     async function startCamera() {
       stopCamera();
       el.cameraFallback.classList.add("hidden");
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showCameraFallback("Camera API unavailable in this browser. Upload photos below!");
+        showCameraFallback("Camera API unavailable in this browser. Upload photos instead!");
         return;
       }
       try {
@@ -966,7 +872,7 @@
         el.video.srcObject = state.stream;
         await el.video.play();
       } catch (_) {
-        showCameraFallback("Could not access camera. Allow camera permission or upload photos.");
+        showCameraFallback("Could not access camera. Allow permission or upload photos.");
       }
     }
 
@@ -1033,7 +939,22 @@
         return;
       }
 
-      storeCapturedPhoto(canvas.toDataURL("image/jpeg", 0.85));
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const slotIdx = state.selectedSlot;
+        state.photos[slotIdx] = URL.createObjectURL(blob);
+        advanceSlotAfterCapture(slotIdx);
+        renderAll();
+        try {
+          await saveUserPhoto(state.sessionId, blob, state.userSlot, slotIdx);
+          showToast(`📸 Frame ${slotIdx + 1} synced!`);
+        } catch (err) {
+          console.error(err);
+          el.syncStatusPill.textContent = "⚠️ Upload Failed";
+          el.syncStatusPill.className = "sync-pill cloud-warn";
+          showToast("⚠️ Could not upload photo. Check Firestore & Storage rules.");
+        }
+      }, "image/jpeg", 0.85);
     }
 
     function handleFileUpload(file) {
@@ -1052,37 +973,33 @@
           if (img.width / img.height > targetRatio) { sw = img.height * targetRatio; sx = (img.width - sw) / 2; }
           else { sh = img.width / targetRatio; sy = (img.height - sh) / 2; }
           ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 800, 600);
-          storeCapturedPhoto(canvas.toDataURL("image/jpeg", 0.85));
+
+          canvas.toBlob(async (blob) => {
+            if (!blob) return;
+            const slotIdx = state.selectedSlot;
+            state.photos[slotIdx] = URL.createObjectURL(blob);
+            advanceSlotAfterCapture(slotIdx);
+            renderAll();
+            try {
+              await saveUserPhoto(state.sessionId, blob, state.userSlot, slotIdx);
+              showToast(`📸 Frame ${slotIdx + 1} synced!`);
+            } catch (err) {
+              console.error(err);
+              showToast("⚠️ Could not upload photo. Check Firestore & Storage rules.");
+            }
+          }, "image/jpeg", 0.85);
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    async function storeCapturedPhoto(dataUrl) {
-      const targetArray = state.activeRole === "A" ? state.roll1Photos : state.roll2Photos;
-      const slotIndex = state.selectedSlot;
-      const capturedSlotNumber = slotIndex + 1;
-
-      targetArray[slotIndex] = dataUrl;
-      const nextEmpty = targetArray.findIndex((p) => p === null);
-      if (nextEmpty !== -1) state.selectedSlot = nextEmpty;
-
-      if (state.activeRole === "B" && targetArray.every(Boolean)) {
-        state.completed = true;
-        state.celebrated = true;
-        showToast("🎄 All 3 Roll B shots done! Strip revealed for both devices!");
-        playHolidayChime();
-      } else {
-        showToast(`📸 Captured Frame ${state.activeRole}${capturedSlotNumber}!`);
+    function advanceSlotAfterCapture(justCaptured) {
+      const range = state.userSlot === "user1" ? [0, 1, 2] : [3, 4, 5];
+      const nextInRange = range.find((i) => i !== justCaptured && !state.photos[i]);
+      if (nextInRange !== undefined) {
+        state.selectedSlot = nextInRange;
       }
-
-      renderAll();
-
-      // Upload image to Firebase Storage and save URL to Firestore
-      const cloudUrl = await uploadFrameToStorage(state.activeRole, slotIndex, dataUrl);
-      targetArray[slotIndex] = cloudUrl;
-      await saveSessionState();
     }
 
     async function loadCorsSafeImage(src) {
@@ -1091,10 +1008,10 @@
         img.crossOrigin = "anonymous";
         img.onload = () => resolve(img);
         img.onerror = () => {
-          const fallbackImg = new Image();
-          fallbackImg.onload = () => resolve(fallbackImg);
-          fallbackImg.onerror = () => resolve(null);
-          fallbackImg.src = src;
+          const fallback = new Image();
+          fallback.onload = () => resolve(fallback);
+          fallback.onerror = () => resolve(null);
+          fallback.src = src;
         };
         img.src = src;
       });
@@ -1136,28 +1053,27 @@
       const accentText = isDark ? "#e8c966" : "#8b1e24";
 
       ctx.fillStyle = accentText; ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("✦ NORTH POLE FILM CO. • TWIN-ROLL EDITION ✦", W / 2, 82);
+      ctx.fillText("✦ NORTH POLE FILM CO. • 6-SHOT EDITION ✦", W / 2, 82);
 
       ctx.fillStyle = primaryText; ctx.font = "700 20px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText("ROLL A", 295, 130); ctx.fillText("ROLL B", 785, 130);
+      ctx.fillText("USER 1 (1–3)", 295, 130); ctx.fillText("USER 2 (4–6)", 785, 130);
 
       ctx.fillStyle = isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)";
       for (let y = 140; y <= 1245; y += 26) {
         ctx.beginPath(); ctx.arc(W / 2, y, 4, 0, Math.PI * 2); ctx.fill();
       }
 
-      const stampsLeft = ["❄️", "🎄", "✨"], stampsRight = ["🎁", "⭐", "🔔"];
       for (let i = 0; i < 3; i++) {
         const y = 152 + i * 360;
-        await drawPhotoSlotOnCanvas(ctx, state.roll1Photos[i], 75, y, 440, 330, `A${i + 1}`, isDark, state.showStamps ? stampsLeft[i] : "");
-        await drawPhotoSlotOnCanvas(ctx, state.roll2Photos[i], 565, y, 440, 330, `B${i + 1}`, isDark, state.showStamps ? stampsRight[i] : "");
+        await drawPhotoSlotOnCanvas(ctx, state.photos[i], 75, y, 440, 330, `${i + 1}`, isDark, state.showStamps ? state.stamps[i] : "");
+        await drawPhotoSlotOnCanvas(ctx, state.photos[i + 3], 565, y, 440, 330, `${i + 4}`, isDark, state.showStamps ? state.stamps[i + 3] : "");
       }
 
       ctx.fillStyle = primaryText; ctx.font = "900 40px 'Cinzel Decorative', Georgia, serif";
       ctx.fillText((state.caption || "MERRY CHRISTMAS • 2026").toUpperCase(), W / 2, 1335);
 
       ctx.fillStyle = accentText; ctx.font = "600 20px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText(`SESSION #${state.sessionId.toUpperCase()} • DEC 2026`, W / 2, 1382);
+      ctx.fillText(`SESSION #${state.sessionId} • DEC 2026`, W / 2, 1382);
       return canvas;
     }
 
@@ -1168,7 +1084,16 @@
 
       const img = dataUrl ? await loadCorsSafeImage(dataUrl) : null;
       if (img) {
-        ctx.drawImage(img, x, y, w, h);
+        if (state.fitContain) {
+          ctx.fillStyle = isDark ? "rgba(0,0,0,0.35)" : "rgba(0,0,0,0.08)";
+          ctx.fillRect(x, y, w, h);
+          const scale = Math.min(w / img.width, h / img.height);
+          const dw = img.width * scale;
+          const dh = img.height * scale;
+          ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+        } else {
+          ctx.drawImage(img, x, y, w, h);
+        }
         if (stamp) {
           ctx.font = "34px serif";
           ctx.textAlign = "right";
@@ -1209,118 +1134,117 @@
     }
 
     async function downloadPhotostripPNG() {
-      showToast("🎞️ Generating full 6-photo strip...");
+      showToast("🎞️ Rendering 6-photo strip PNG...");
       const canvas = await renderHighResStripCanvas();
       canvas.toBlob((blob) => {
         if (!blob) return;
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = `north-pole-twin-roll-${state.sessionId}.png`;
+        link.download = `north-pole-strip-${state.sessionId}.png`;
         document.body.appendChild(link);
         link.click();
         link.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
-        showToast("✅ Downloaded Twin-Roll Photo Strip!");
-      }, "image/png");
-    }
-
-    async function sharePhotostripImage() {
-      const canvas = await renderHighResStripCanvas();
-      canvas.toBlob(async (blob) => {
-        if (!blob) return;
-        const file = new File([blob], `north-pole-strip-${state.sessionId}.png`, { type: "image/png" });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          try { await navigator.share({ title: "North Pole Twin-Roll Photobooth", text: "Our 6-photo Christmas Twin-Roll strip! 🎄📸", files: [file] }); } catch (_) {}
-        } else { downloadPhotostripPNG(); }
+        showToast("✅ Downloaded 6-Photo Strip!");
       }, "image/png");
     }
 
     function renderAll() {
-      const isRoleA = state.activeRole === "A";
-      const currentPhotos = isRoleA ? state.roll1Photos : state.roll2Photos;
-      const roll2Count = state.roll2Photos.filter(Boolean).length;
+      const shareUrl = new URL(window.location.href);
+      shareUrl.searchParams.set("session", state.sessionId);
+      shareUrl.searchParams.set("role", "2");
+      el.partnerLinkInput.value = shareUrl.toString();
 
-      el.roleBadge.textContent = isRoleA ? "Roll A • Creator (Link 1)" : "Roll B • Partner (Link 2)";
-      el.roleBadge.className = `role-badge ${isRoleA ? "badge-roll1" : "badge-roll2"}`;
+      const isSecondUser = state.userSlot === "user2";
+      el.roleBadge.textContent = isSecondUser ? "User 2 • Photos 4–6" : "User 1 • Photos 1–3";
+      el.roleBadge.className = `role-badge${isSecondUser ? " user2" : ""}`;
+      el.roleEyebrow.textContent = isSecondUser ? "USER 2 • SLOTS 4–6" : "USER 1 • SLOTS 1–3";
+      el.slotDesc.textContent = isSecondUser
+        ? "Connected to the shared session! Snap or upload photos into slots 4–6 to complete the strip together."
+        : "Take your photos, then share the invite link below with User 2 so they can add their photos to the same strip.";
 
-      const baseUrl = `${window.location.origin}${window.location.pathname}`;
-      const link1 = `${baseUrl}?session=${state.sessionId}&roll=A`;
-      const link2 = `${baseUrl}?session=${state.sessionId}&roll=B`;
-      el.link1Input.value = link1;
-      el.link2Input.value = link2;
-
-      el.whatsappShareBtn.href = `https://wa.me/?text=${encodeURIComponent(`🎄 Join my Christmas Twin-Roll Photobooth! Open Link 2 to snap the other 3 photos on our strip: ${link2}`)}`;
-      el.telegramShareBtn.href = `https://t.me/share/url?url=${encodeURIComponent(link2)}&text=${encodeURIComponent("🎄 Snap Roll B on our Christmas Photobooth strip!")}`;
-
-      el.cameraView.classList.add("hidden");
-      el.shareView.classList.add("hidden");
-      el.completedView.classList.add("hidden");
-
-      if (state.completed) {
-        el.completedView.classList.remove("hidden");
-      } else if (isRoleA && state.roll1Locked) {
-        el.shareView.classList.remove("hidden");
-        el.waitingText.textContent = `Waiting for partner on Link 2 to snap Roll B (${roll2Count}/3 captured)...`;
-      } else {
-        el.cameraView.classList.remove("hidden");
-      }
-
-      el.stepEyebrow.textContent = isRoleA ? "ROLL A • LEFT COLUMN" : "ROLL B • RIGHT COLUMN";
-      el.stepTitle.textContent = isRoleA ? "Step 1: Snap Roll A (3 Photos)" : "Step 2: Snap Roll B (3 Photos)";
-      el.stepDesc.textContent = isRoleA
-        ? "Take 3 festive shots for Roll A. Then lock Roll A and send Link 2 to your partner!"
-        : "Your partner's Roll A is loaded on the left! Take 3 photos for Roll B on the right—when you finish shot #3, the full strip reveals for both of you.";
+      el.activeSlotHeading.textContent = `Frame ${state.selectedSlot + 1} of 6`;
+      el.stickerTargetNum.textContent = String(state.selectedSlot + 1);
+      el.retakeCurrentBtn.disabled = !state.photos[state.selectedSlot];
 
       el.slotPills.forEach((pill, idx) => {
         pill.classList.toggle("active", idx === state.selectedSlot);
-        pill.classList.toggle("filled", Boolean(currentPhotos[idx]));
+        pill.classList.toggle("filled", Boolean(state.photos[idx]));
       });
-
-      el.retakeCurrentBtn.disabled = !currentPhotos[state.selectedSlot];
-      const roll1Count = state.roll1Photos.filter(Boolean).length;
-      el.roll1CompleteBar.classList.toggle("hidden", !(isRoleA && roll1Count === 3 && !state.roll1Locked));
-      el.roll2CompleteBar.classList.toggle("hidden", !(!isRoleA && roll2Count === 3));
 
       el.video.style.filter = FILTERS[state.filter] || "none";
       el.video.classList.toggle("mirrored", state.mirrored && state.facingMode === "user");
       el.mirrorToggleBtn.classList.toggle("active", state.mirrored);
+      el.gridToggleBtn.classList.toggle("active", state.showGrid);
+      el.gridGuide.classList.toggle("hidden", !state.showGrid);
 
-      for (let i = 0; i < 3; i++) {
-        updateSlotDOM("r1", i, state.roll1Photos[i], isRoleA && state.selectedSlot === i && !state.completed);
-        updateSlotDOM("r2", i, state.roll2Photos[i], !isRoleA && state.selectedSlot === i && !state.completed);
+      el.snowCanvas.classList.toggle("hidden", !state.showSnow);
+      el.stringLightsBar.classList.toggle("hidden", !state.showSnow);
+
+      for (let i = 0; i < 6; i++) {
+        const img = document.getElementById(`img-slot-${i}`);
+        const slot = img.parentElement;
+        const placeholder = slot.querySelector(".slot-placeholder");
+        const stampEl = document.getElementById(`stamp-${i}`);
+
+        slot.classList.toggle("filled", Boolean(state.photos[i]));
+        slot.classList.toggle("selected-slot", state.selectedSlot === i);
+        stampEl.textContent = state.stamps[i];
+
+        if (state.photos[i]) {
+          img.src = state.photos[i];
+          img.classList.remove("hidden");
+          placeholder.classList.add("hidden");
+        } else {
+          img.classList.add("hidden");
+          placeholder.classList.remove("hidden");
+        }
       }
 
-      el.photostripPreview.className = `photostrip theme-${state.theme}${state.showStamps ? "" : " no-stamps"}`;
+      el.photostripPreview.className = [
+        "photostrip",
+        `theme-${state.theme}`,
+        state.showStamps ? "" : "no-stamps",
+        state.fitContain ? "fit-contain" : ""
+      ].filter(Boolean).join(" ");
+
       el.stripCaptionPreview.textContent = (state.caption || "MERRY CHRISTMAS • 2026").toUpperCase();
       el.themeBtns.forEach((btn) => btn.classList.toggle("active", btn.dataset.theme === state.theme));
     }
 
-    function updateSlotDOM(prefix, index, dataUrl, isSelected) {
-      const img = document.getElementById(`img-${prefix}-${index}`);
-      const slot = img.parentElement;
-      const placeholder = slot.querySelector(".slot-placeholder");
-      slot.classList.toggle("filled", Boolean(dataUrl));
-      slot.classList.toggle("selected-slot", isSelected);
-      if (dataUrl) { img.src = dataUrl; img.classList.remove("hidden"); placeholder.classList.add("hidden"); }
-      else { img.classList.add("hidden"); placeholder.classList.remove("hidden"); }
-    }
+    el.copyPartnerLinkBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(el.partnerLinkInput.value);
+        showToast("🔗 Invite link copied! Send it to User 2.");
+      } catch {
+        showToast("Select and copy the link manually.");
+      }
+    });
+
+    el.newSessionBtn.addEventListener("click", () => {
+      const freshId = Math.random().toString(36).substring(2, 8).toUpperCase();
+      const next = new URL(window.location.href);
+      next.searchParams.set("session", freshId);
+      next.searchParams.set("role", "1");
+      window.location.href = next.toString();
+    });
 
     el.shutterBtn.addEventListener("click", () => triggerShutter(true));
     el.instantSnapBtn.addEventListener("click", () => triggerShutter(false));
     el.retakeCurrentBtn.addEventListener("click", async () => {
-      const arr = state.activeRole === "A" ? state.roll1Photos : state.roll2Photos;
-      arr[state.selectedSlot] = null;
+      const idx = state.selectedSlot;
+      state.photos[idx] = null;
       renderAll();
-      await saveSessionState();
+      await syncSessionMeta();
+      showToast(`Cleared Frame ${idx + 1}`);
     });
 
     el.slotPills.forEach((pill, idx) => pill.addEventListener("click", () => { state.selectedSlot = idx; renderAll(); }));
     el.photoSlots.forEach((slot) => {
       slot.addEventListener("click", () => {
-        const roll = slot.dataset.roll === "1" ? "A" : "B";
-        const idx = Number(slot.dataset.index);
-        if (roll === state.activeRole && !state.completed) { state.selectedSlot = idx; renderAll(); }
+        state.selectedSlot = Number(slot.dataset.index);
+        renderAll();
       });
     });
 
@@ -1333,114 +1257,41 @@
       });
     });
 
+    el.gridToggleBtn.addEventListener("click", () => { state.showGrid = !state.showGrid; renderAll(); });
     el.mirrorToggleBtn.addEventListener("click", () => { state.mirrored = !state.mirrored; renderAll(); });
     el.switchCameraBtn.addEventListener("click", () => { state.facingMode = state.facingMode === "user" ? "environment" : "user"; startCamera(); });
     el.photoUploadInput.addEventListener("change", (e) => handleFileUpload(e.target.files[0]));
     el.quickUploadInput.addEventListener("change", (e) => handleFileUpload(e.target.files[0]));
     el.retryCameraBtn.addEventListener("click", startCamera);
-
-    el.lockRoll1Btn.addEventListener("click", async () => {
-      state.roll1Locked = true;
-      renderAll();
-      await saveSessionState();
-      showToast("🎁 Roll A locked! Send Link 2 to your partner.");
-    });
-
-    el.editRoll1Btn.addEventListener("click", async () => {
-      state.roll1Locked = false;
-      renderAll();
-      await saveSessionState();
-    });
-
-    el.openLink2HereBtn.addEventListener("click", () => {
-      state.activeRole = "B";
-      const nextEmpty = state.roll2Photos.findIndex((p) => p === null);
-      state.selectedSlot = nextEmpty === -1 ? 0 : nextEmpty;
-      updateUrlParams(state.sessionId, "B");
-      renderAll();
-      showToast("🎄 Switched to Roll B (Partner Booth)");
-    });
-
-    el.soloTestBtn.addEventListener("click", () => {
-      state.activeRole = state.activeRole === "A" ? "B" : "A";
-      state.completed = false;
-      const arr = state.activeRole === "A" ? state.roll1Photos : state.roll2Photos;
-      const nextEmpty = arr.findIndex((p) => p === null);
-      state.selectedSlot = nextEmpty === -1 ? 0 : nextEmpty;
-      updateUrlParams(state.sessionId, state.activeRole);
-      renderAll();
-      showToast(`🧪 Solo Test: Now controlling Roll ${state.activeRole}`);
-    });
-
-    el.newBoothBtn.addEventListener("click", () => {
-      window.location.href = `${window.location.pathname}?session=${generateSessionId()}&roll=A`;
-    });
-
-    el.finishStripBtn.addEventListener("click", async () => {
-      state.completed = true;
-      state.celebrated = true;
-      renderAll();
-      await saveSessionState();
-    });
-
-    el.retakeRoll2FromDoneBtn.addEventListener("click", async () => {
-      state.activeRole = "B"; state.completed = false; state.celebrated = false; state.selectedSlot = 0;
-      updateUrlParams(state.sessionId, "B");
-      renderAll();
-      await saveSessionState();
-    });
-
-    el.copyLink1Btn.addEventListener("click", () => copyText(el.link1Input.value, "Link 1 copied!"));
-    el.copyLink2Btn.addEventListener("click", () => copyText(el.link2Input.value, "Link 2 copied! Send it to your partner."));
-    el.copyLink2FromDoneBtn.addEventListener("click", () => copyText(el.link2Input.value, "Link 2 copied!"));
-
-    el.nativeShareBtn.addEventListener("click", async () => {
-      if (navigator.share) {
-        try { await navigator.share({ title: "North Pole Twin-Roll Photobooth", text: "🎄 Take the other 3 photos on our Christmas Twin-Roll strip!", url: el.link2Input.value }); } catch (_) {}
-      } else { copyText(el.link2Input.value, "Link 2 copied to clipboard!"); }
-    });
-
-    el.downloadStripBtn.addEventListener("click", downloadPhotostripPNG);
     el.quickDownloadBtn.addEventListener("click", downloadPhotostripPNG);
-    el.shareStripImageBtn.addEventListener("click", sharePhotostripImage);
 
-    el.captionInput.addEventListener("input", (e) => { state.caption = e.target.value; renderAll(); saveSessionState(); });
-    el.themeBtns.forEach((btn) => btn.addEventListener("click", () => { state.theme = btn.dataset.theme; renderAll(); saveSessionState(); }));
-    el.stampsToggle.addEventListener("change", (e) => { state.showStamps = e.target.checked; renderAll(); saveSessionState(); });
+    el.captionInput.addEventListener("input", (e) => { state.caption = e.target.value; renderAll(); syncSessionMeta(); });
+    el.themeBtns.forEach((btn) => btn.addEventListener("click", () => { state.theme = btn.dataset.theme; renderAll(); syncSessionMeta(); }));
 
-    function generateSessionId() { return Math.random().toString(36).substring(2, 8).toUpperCase(); }
-    function updateUrlParams(session, roll) {
-      const url = new URL(window.location.href);
-      url.searchParams.set("session", session);
-      url.searchParams.set("roll", roll);
-      window.history.replaceState({}, "", url.toString());
-    }
+    el.stickerChips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        state.stamps[state.selectedSlot] = chip.dataset.sticker;
+        renderAll();
+        syncSessionMeta();
+      });
+    });
 
-    async function copyText(text, successMsg) {
-      try { await navigator.clipboard.writeText(text); showToast(successMsg); }
-      catch { showToast("Select and copy the link manually."); }
-    }
+    el.resetSlotStickerBtn.addEventListener("click", () => {
+      state.stamps[state.selectedSlot] = DEFAULT_STAMPS[state.selectedSlot];
+      renderAll();
+      syncSessionMeta();
+    });
+
+    el.stampsToggle.addEventListener("change", (e) => { state.showStamps = e.target.checked; renderAll(); syncSessionMeta(); });
+    el.fitContainToggle.addEventListener("change", (e) => { state.fitContain = e.target.checked; renderAll(); });
+    el.snowToggle.addEventListener("change", (e) => { state.showSnow = e.target.checked; renderAll(); });
 
     let toastTimer;
     function showToast(msg) {
       el.toast.textContent = msg;
       el.toast.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.toast.classList.remove("show"), 3200);
-    }
-
-    function playHolidayChime() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-          const osc = ctx.createOscillator(), gain = ctx.createGain();
-          osc.type = "triangle"; osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.12);
-          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.12 + 0.45);
-          osc.connect(gain); gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.12); osc.stop(ctx.currentTime + i * 0.12 + 0.45);
-        });
-      } catch (_) {}
+      toastTimer = setTimeout(() => el.toast.classList.remove("show"), 3000);
     }
 
     function initDecorations() {
@@ -1456,7 +1307,7 @@
         lightsRow.appendChild(bulb);
       }
 
-      const snowCanvas = document.getElementById("snowCanvas");
+      const snowCanvas = el.snowCanvas;
       const sctx = snowCanvas.getContext("2d");
       let flakes = [];
       function resizeSnow() {
@@ -1472,11 +1323,13 @@
 
       function animateSnow() {
         sctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
-        sctx.fillStyle = "rgba(255, 255, 255, 0.65)";
-        for (const f of flakes) {
-          sctx.beginPath(); sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); sctx.fill();
-          f.y += f.s; f.x += Math.sin(f.y * 0.015) * 0.35;
-          if (f.y > snowCanvas.height) { f.y = -5; f.x = Math.random() * snowCanvas.width; }
+        if (state.showSnow) {
+          sctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+          for (const f of flakes) {
+            sctx.beginPath(); sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); sctx.fill();
+            f.y += f.s; f.x += Math.sin(f.y * 0.015) * 0.35;
+            if (f.y > snowCanvas.height) { f.y = -5; f.x = Math.random() * snowCanvas.width; }
+          }
         }
         requestAnimationFrame(animateSnow);
       }
@@ -1484,7 +1337,6 @@
     }
 
     initDecorations();
-    initRealtimeSync();
     renderAll();
     startCamera();
   </script>
