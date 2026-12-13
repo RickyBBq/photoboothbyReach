@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f291e" />
-  <title>North Pole 6-Photo Photobooth • Shared Session Studio</title>
+  <title>North Pole 6-Photo Photobooth • Free Cloud Sync</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -457,7 +457,7 @@
         <span class="brand-crest">🎄</span>
         <div>
           <h1 class="brand-title">North Pole 6-Photo Booth</h1>
-          <p class="brand-subtitle">Shared Two-User Holiday Strip</p>
+          <p class="brand-subtitle">Free Cloud-Synced Holiday Strip</p>
         </div>
       </div>
 
@@ -488,7 +488,7 @@
         </div>
 
         <p id="slotDesc" class="card-desc">
-          Take your photos, then share the invite link with User 2 so they can add their photos to the same strip in real time.
+          Take your photos, then share the invite link below with User 2 so they can add their photos to the same strip in real time.
         </p>
 
         <div class="viewfinder-wrap">
@@ -610,17 +610,17 @@
             <div class="strip-col">
               <div class="col-header">USER 1 (1–3)</div>
               <div class="photo-slot selected-slot" data-index="0">
-                <img id="img-slot-0" alt="Photo 1" crossorigin="anonymous" class="hidden" />
+                <img id="img-slot-0" alt="Photo 1" class="hidden" />
                 <div class="slot-placeholder"><span>1</span><small>User 1</small></div>
                 <span class="stamp-corner" id="stamp-0">❄️</span>
               </div>
               <div class="photo-slot" data-index="1">
-                <img id="img-slot-1" alt="Photo 2" crossorigin="anonymous" class="hidden" />
+                <img id="img-slot-1" alt="Photo 2" class="hidden" />
                 <div class="slot-placeholder"><span>2</span><small>User 1</small></div>
                 <span class="stamp-corner" id="stamp-1">🎄</span>
               </div>
               <div class="photo-slot" data-index="2">
-                <img id="img-slot-2" alt="Photo 3" crossorigin="anonymous" class="hidden" />
+                <img id="img-slot-2" alt="Photo 3" class="hidden" />
                 <div class="slot-placeholder"><span>3</span><small>User 1</small></div>
                 <span class="stamp-corner" id="stamp-2">✨</span>
               </div>
@@ -631,17 +631,17 @@
             <div class="strip-col">
               <div class="col-header">USER 2 (4–6)</div>
               <div class="photo-slot" data-index="3">
-                <img id="img-slot-3" alt="Photo 4" crossorigin="anonymous" class="hidden" />
+                <img id="img-slot-3" alt="Photo 4" class="hidden" />
                 <div class="slot-placeholder"><span>4</span><small>User 2</small></div>
                 <span class="stamp-corner" id="stamp-3">🎁</span>
               </div>
               <div class="photo-slot" data-index="4">
-                <img id="img-slot-4" alt="Photo 5" crossorigin="anonymous" class="hidden" />
+                <img id="img-slot-4" alt="Photo 5" class="hidden" />
                 <div class="slot-placeholder"><span>5</span><small>User 2</small></div>
                 <span class="stamp-corner" id="stamp-4">⭐</span>
               </div>
               <div class="photo-slot" data-index="5">
-                <img id="img-slot-5" alt="Photo 6" crossorigin="anonymous" class="hidden" />
+                <img id="img-slot-5" alt="Photo 6" class="hidden" />
                 <div class="slot-placeholder"><span>6</span><small>User 2</small></div>
                 <span class="stamp-corner" id="stamp-5">🔔</span>
               </div>
@@ -664,7 +664,6 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDwGIHFHn2UV0BhzaUtPKGg6YTfhgaVUYQ",
@@ -678,7 +677,6 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const storage = getStorage(app);
 
     const DEFAULT_STAMPS = ["❄️", "🎄", "✨", "🎁", "⭐", "🔔"];
 
@@ -766,43 +764,19 @@
       toast: document.getElementById("toast")
     };
 
-    // Step 2 pattern: upload Blob to Cloud Storage, get URL, save to Firestore sessions/{sessionId}
-    async function saveUserPhoto(sessId, fileOrBlob, slotName, slotIdx) {
-      el.syncStatusPill.textContent = "☁️ Uploading...";
-      const storageRef = ref(storage, `sessions/${sessId}/${slotName}_frame_${slotIdx}.jpg`);
-      const snapshot = await uploadBytes(storageRef, fileOrBlob);
-      const downloadURL = await getDownloadURL(snapshot.ref);
-
-      const sessionRef = doc(db, "sessions", sessId);
-      const nextPhotos = [...state.photos];
-      nextPhotos[slotIdx] = downloadURL;
-      state.photos = nextPhotos;
-
-      await setDoc(
-        sessionRef,
-        {
-          [slotName]: downloadURL,
-          photos: nextPhotos,
-          caption: state.caption,
-          theme: state.theme,
-          stamps: state.stamps,
-          showStamps: state.showStamps,
-          updatedAt: Date.now()
-        },
-        { merge: true }
-      );
-
-      el.syncStatusPill.textContent = "☁️ Synced";
-      el.syncStatusPill.className = "sync-pill cloud-online";
-      return downloadURL;
-    }
-
-    async function syncSessionMeta() {
+    // Free Firestore-only sync: stores compact JPEG data URLs directly inside sessions/{sessionId}
+    async function syncSessionToFirestore() {
       try {
+        el.syncStatusPill.textContent = "☁️ Syncing...";
         await setDoc(
           doc(db, "sessions", state.sessionId),
           {
-            photos: state.photos,
+            p0: state.photos[0] || "",
+            p1: state.photos[1] || "",
+            p2: state.photos[2] || "",
+            p3: state.photos[3] || "",
+            p4: state.photos[4] || "",
+            p5: state.photos[5] || "",
             caption: state.caption,
             theme: state.theme,
             stamps: state.stamps,
@@ -811,51 +785,47 @@
           },
           { merge: true }
         );
+        el.syncStatusPill.textContent = "☁️ Free Sync Live";
+        el.syncStatusPill.className = "sync-pill cloud-online";
       } catch (err) {
-        console.error("Meta sync error:", err);
+        console.error("Firestore sync error:", err);
+        el.syncStatusPill.textContent = "⚠️ Check Firestore Rules";
+        el.syncStatusPill.className = "sync-pill cloud-warn";
+        showToast("⚠️ Enable Firestore Database & open rules in Firebase Console.");
       }
     }
 
-    // Step 3 pattern: real-time listener on sessions/{sessionId}
-    function listenForSessionUpdates(sessId, onSessionData) {
-      const sessionRef = doc(db, "sessions", sessId);
-      return onSnapshot(
-        sessionRef,
-        (docSnap) => {
-          el.syncStatusPill.textContent = "☁️ Live";
-          el.syncStatusPill.className = "sync-pill cloud-online";
-          if (docSnap.exists()) {
-            onSessionData(docSnap.data());
-          }
-        },
-        (error) => {
-          console.error("Snapshot error:", error);
-          el.syncStatusPill.textContent = "⚠️ Check Rules";
-          el.syncStatusPill.className = "sync-pill cloud-warn";
+    onSnapshot(
+      doc(db, "sessions", state.sessionId),
+      (docSnap) => {
+        el.syncStatusPill.textContent = "☁️ Free Sync Live";
+        el.syncStatusPill.className = "sync-pill cloud-online";
+        if (!docSnap.exists()) return;
+
+        const data = docSnap.data();
+        const incoming = [data.p0, data.p1, data.p2, data.p3, data.p4, data.p5];
+        state.photos = incoming.map((val, idx) => (val ? val : null));
+
+        if (Array.isArray(data.stamps) && data.stamps.length === 6) {
+          state.stamps = data.stamps;
         }
-      );
-    }
-
-    listenForSessionUpdates(state.sessionId, (data) => {
-      if (Array.isArray(data.photos)) {
-        state.photos = data.photos.map((url, idx) => url || state.photos[idx] || null);
+        if (typeof data.caption === "string" && document.activeElement !== el.captionInput) {
+          state.caption = data.caption;
+          el.captionInput.value = data.caption;
+        }
+        if (typeof data.theme === "string") state.theme = data.theme;
+        if (typeof data.showStamps === "boolean") {
+          state.showStamps = data.showStamps;
+          el.stampsToggle.checked = data.showStamps;
+        }
+        renderAll();
+      },
+      (error) => {
+        console.error("Snapshot error:", error);
+        el.syncStatusPill.textContent = "⚠️ Check Firestore Rules";
+        el.syncStatusPill.className = "sync-pill cloud-warn";
       }
-      if (Array.isArray(data.stamps) && data.stamps.length === 6) {
-        state.stamps = data.stamps;
-      }
-      if (typeof data.caption === "string" && document.activeElement !== el.captionInput) {
-        state.caption = data.caption;
-        el.captionInput.value = data.caption;
-      }
-      if (typeof data.theme === "string") {
-        state.theme = data.theme;
-      }
-      if (typeof data.showStamps === "boolean") {
-        state.showStamps = data.showStamps;
-        el.stampsToggle.checked = data.showStamps;
-      }
-      renderAll();
-    });
+    );
 
     async function startCamera() {
       stopCamera();
@@ -867,7 +837,7 @@
       try {
         state.stream = await navigator.mediaDevices.getUserMedia({
           audio: false,
-          video: { facingMode: { ideal: state.facingMode }, width: { ideal: 1280 }, height: { ideal: 960 } }
+          video: { facingMode: { ideal: state.facingMode }, width: { ideal: 960 }, height: { ideal: 720 } }
         });
         el.video.srcObject = state.stream;
         await el.video.play();
@@ -913,15 +883,16 @@
       el.flashOverlay.classList.add("flash");
       setTimeout(() => el.flashOverlay.classList.remove("flash"), 80);
 
+      // 480x360 @ 0.58 quality keeps each image ~40 KB so all 6 fit inside Firestore's free 1 MiB document limit
       const canvas = document.createElement("canvas");
-      canvas.width = 800;
-      canvas.height = 600;
+      canvas.width = 480;
+      canvas.height = 360;
       const ctx = canvas.getContext("2d");
       ctx.filter = FILTERS[state.filter] || "none";
 
       if (state.stream && el.video.readyState >= 2) {
-        const vw = el.video.videoWidth || 800;
-        const vh = el.video.videoHeight || 600;
+        const vw = el.video.videoWidth || 480;
+        const vh = el.video.videoHeight || 360;
         const targetRatio = 4 / 3;
         let sx = 0, sy = 0, sw = vw, sh = vh;
         if (vw / vh > targetRatio) { sw = vh * targetRatio; sx = (vw - sw) / 2; }
@@ -939,22 +910,7 @@
         return;
       }
 
-      canvas.toBlob(async (blob) => {
-        if (!blob) return;
-        const slotIdx = state.selectedSlot;
-        state.photos[slotIdx] = URL.createObjectURL(blob);
-        advanceSlotAfterCapture(slotIdx);
-        renderAll();
-        try {
-          await saveUserPhoto(state.sessionId, blob, state.userSlot, slotIdx);
-          showToast(`📸 Frame ${slotIdx + 1} synced!`);
-        } catch (err) {
-          console.error(err);
-          el.syncStatusPill.textContent = "⚠️ Upload Failed";
-          el.syncStatusPill.className = "sync-pill cloud-warn";
-          showToast("⚠️ Could not upload photo. Check Firestore & Storage rules.");
-        }
-      }, "image/jpeg", 0.85);
+      storeFrameDataUrl(canvas.toDataURL("image/jpeg", 0.58));
     }
 
     function handleFileUpload(file) {
@@ -964,34 +920,29 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement("canvas");
-          canvas.width = 800;
-          canvas.height = 600;
+          canvas.width = 480;
+          canvas.height = 360;
           const ctx = canvas.getContext("2d");
           ctx.filter = FILTERS[state.filter] || "none";
           const targetRatio = 4 / 3;
           let sx = 0, sy = 0, sw = img.width, sh = img.height;
           if (img.width / img.height > targetRatio) { sw = img.height * targetRatio; sx = (img.width - sw) / 2; }
           else { sh = img.width / targetRatio; sy = (img.height - sh) / 2; }
-          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 800, 600);
-
-          canvas.toBlob(async (blob) => {
-            if (!blob) return;
-            const slotIdx = state.selectedSlot;
-            state.photos[slotIdx] = URL.createObjectURL(blob);
-            advanceSlotAfterCapture(slotIdx);
-            renderAll();
-            try {
-              await saveUserPhoto(state.sessionId, blob, state.userSlot, slotIdx);
-              showToast(`📸 Frame ${slotIdx + 1} synced!`);
-            } catch (err) {
-              console.error(err);
-              showToast("⚠️ Could not upload photo. Check Firestore & Storage rules.");
-            }
-          }, "image/jpeg", 0.85);
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 480, 360);
+          storeFrameDataUrl(canvas.toDataURL("image/jpeg", 0.58));
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
+    }
+
+    async function storeFrameDataUrl(dataUrl) {
+      const slotIdx = state.selectedSlot;
+      state.photos[slotIdx] = dataUrl;
+      advanceSlotAfterCapture(slotIdx);
+      renderAll();
+      await syncSessionToFirestore();
+      showToast(`📸 Frame ${slotIdx + 1} synced!`);
     }
 
     function advanceSlotAfterCapture(justCaptured) {
@@ -1000,21 +951,6 @@
       if (nextInRange !== undefined) {
         state.selectedSlot = nextInRange;
       }
-    }
-
-    async function loadCorsSafeImage(src) {
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onload = () => resolve(img);
-        img.onerror = () => {
-          const fallback = new Image();
-          fallback.onload = () => resolve(fallback);
-          fallback.onerror = () => resolve(null);
-          fallback.src = src;
-        };
-        img.src = src;
-      });
     }
 
     async function renderHighResStripCanvas() {
@@ -1077,44 +1013,52 @@
       return canvas;
     }
 
-    async function drawPhotoSlotOnCanvas(ctx, dataUrl, x, y, w, h, label, isDark, stamp) {
-      ctx.save();
-      roundRect(ctx, x, y, w, h, 14, false, false);
-      ctx.clip();
+    function drawPhotoSlotOnCanvas(ctx, dataUrl, x, y, w, h, label, isDark, stamp) {
+      return new Promise((resolve) => {
+        ctx.save();
+        roundRect(ctx, x, y, w, h, 14, false, false);
+        ctx.clip();
 
-      const img = dataUrl ? await loadCorsSafeImage(dataUrl) : null;
-      if (img) {
-        if (state.fitContain) {
-          ctx.fillStyle = isDark ? "rgba(0,0,0,0.35)" : "rgba(0,0,0,0.08)";
-          ctx.fillRect(x, y, w, h);
-          const scale = Math.min(w / img.width, h / img.height);
-          const dw = img.width * scale;
-          const dh = img.height * scale;
-          ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+        if (dataUrl) {
+          const img = new Image();
+          img.onload = () => {
+            if (state.fitContain) {
+              ctx.fillStyle = isDark ? "rgba(0,0,0,0.35)" : "rgba(0,0,0,0.08)";
+              ctx.fillRect(x, y, w, h);
+              const scale = Math.min(w / img.width, h / img.height);
+              const dw = img.width * scale;
+              const dh = img.height * scale;
+              ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+            } else {
+              ctx.drawImage(img, x, y, w, h);
+            }
+            if (stamp) {
+              ctx.font = "34px serif";
+              ctx.textAlign = "right";
+              ctx.fillText(stamp, x + w - 16, y + h - 16);
+            }
+            ctx.restore();
+            ctx.strokeStyle = "#d4af37";
+            ctx.lineWidth = 3;
+            roundRect(ctx, x, y, w, h, 14, false, true);
+            resolve();
+          };
+          img.onerror = () => resolve();
+          img.src = dataUrl;
         } else {
-          ctx.drawImage(img, x, y, w, h);
+          ctx.fillStyle = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)";
+          ctx.fillRect(x, y, w, h);
+          ctx.fillStyle = isDark ? "rgba(255,255,255,0.45)" : "rgba(0,0,0,0.4)";
+          ctx.font = "700 32px Georgia, serif";
+          ctx.textAlign = "center";
+          ctx.fillText(label, x + w / 2, y + h / 2 + 10);
+          ctx.restore();
+          ctx.strokeStyle = "rgba(139,30,36,0.4)";
+          ctx.lineWidth = 2;
+          roundRect(ctx, x, y, w, h, 14, false, true);
+          resolve();
         }
-        if (stamp) {
-          ctx.font = "34px serif";
-          ctx.textAlign = "right";
-          ctx.fillText(stamp, x + w - 16, y + h - 16);
-        }
-        ctx.restore();
-        ctx.strokeStyle = "#d4af37";
-        ctx.lineWidth = 3;
-        roundRect(ctx, x, y, w, h, 14, false, true);
-      } else {
-        ctx.fillStyle = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)";
-        ctx.fillRect(x, y, w, h);
-        ctx.fillStyle = isDark ? "rgba(255,255,255,0.45)" : "rgba(0,0,0,0.4)";
-        ctx.font = "700 32px Georgia, serif";
-        ctx.textAlign = "center";
-        ctx.fillText(label, x + w / 2, y + h / 2 + 10);
-        ctx.restore();
-        ctx.strokeStyle = "rgba(139,30,36,0.4)";
-        ctx.lineWidth = 2;
-        roundRect(ctx, x, y, w, h, 14, false, true);
-      }
+      });
     }
 
     function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
@@ -1236,7 +1180,7 @@
       const idx = state.selectedSlot;
       state.photos[idx] = null;
       renderAll();
-      await syncSessionMeta();
+      await syncSessionToFirestore();
       showToast(`Cleared Frame ${idx + 1}`);
     });
 
@@ -1265,24 +1209,24 @@
     el.retryCameraBtn.addEventListener("click", startCamera);
     el.quickDownloadBtn.addEventListener("click", downloadPhotostripPNG);
 
-    el.captionInput.addEventListener("input", (e) => { state.caption = e.target.value; renderAll(); syncSessionMeta(); });
-    el.themeBtns.forEach((btn) => btn.addEventListener("click", () => { state.theme = btn.dataset.theme; renderAll(); syncSessionMeta(); }));
+    el.captionInput.addEventListener("input", (e) => { state.caption = e.target.value; renderAll(); syncSessionToFirestore(); });
+    el.themeBtns.forEach((btn) => btn.addEventListener("click", () => { state.theme = btn.dataset.theme; renderAll(); syncSessionToFirestore(); }));
 
     el.stickerChips.forEach((chip) => {
       chip.addEventListener("click", () => {
         state.stamps[state.selectedSlot] = chip.dataset.sticker;
         renderAll();
-        syncSessionMeta();
+        syncSessionToFirestore();
       });
     });
 
     el.resetSlotStickerBtn.addEventListener("click", () => {
       state.stamps[state.selectedSlot] = DEFAULT_STAMPS[state.selectedSlot];
       renderAll();
-      syncSessionMeta();
+      syncSessionToFirestore();
     });
 
-    el.stampsToggle.addEventListener("change", (e) => { state.showStamps = e.target.checked; renderAll(); syncSessionMeta(); });
+    el.stampsToggle.addEventListener("change", (e) => { state.showStamps = e.target.checked; renderAll(); syncSessionToFirestore(); });
     el.fitContainToggle.addEventListener("change", (e) => { state.fitContain = e.target.checked; renderAll(); });
     el.snowToggle.addEventListener("change", (e) => { state.showSnow = e.target.checked; renderAll(); });
 
