@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f291e" />
-  <title>North Pole Twin-Roll Photobooth • Multi-User Christmas Studio</title>
+  <title>North Pole Twin-Roll Photobooth • Long-Distance Christmas Studio</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -148,6 +148,28 @@
     .brand-subtitle { margin: 2px 0 0; font-size: 0.78rem; color: var(--text-muted); }
 
     .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .sync-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--text-muted);
+    }
+
+    .sync-pill.cloud-online {
+      background: rgba(30, 111, 76, 0.35);
+      border-color: #4ad295;
+      color: #b7f7d8;
+    }
+
+    .sync-pill.cloud-warn {
+      background: rgba(212, 175, 55, 0.18);
+      border-color: var(--gold-500);
+      color: var(--gold-200);
+    }
 
     .role-badge {
       padding: 6px 12px;
@@ -468,13 +490,14 @@
         <span class="brand-crest">🎄</span>
         <div>
           <h1 class="brand-title">North Pole Twin-Roll</h1>
-          <p class="brand-subtitle">Multi-User Christmas Film Studio • 2 Rolls × 3 Frames</p>
+          <p class="brand-subtitle">Long-Distance Multi-User Christmas Studio</p>
         </div>
       </div>
 
       <div class="header-actions">
+        <span id="syncStatusPill" class="sync-pill">Connecting...</span>
         <span id="roleBadge" class="role-badge badge-roll1">Roll A • Creator</span>
-        <button id="soloTestBtn" class="btn btn-ghost btn-sm" title="Switch rolls on one device to test both links">🧪 Solo Test</button>
+        <button id="soloTestBtn" class="btn btn-ghost btn-sm" title="Switch rolls on one device">🧪 Solo Test</button>
         <button id="newBoothBtn" class="btn btn-outline-gold btn-sm">+ New Strip</button>
       </div>
     </div>
@@ -496,7 +519,7 @@
         </div>
 
         <p id="stepDesc" class="card-desc">
-          Capture 3 festive photos for the left side of the strip. Once Roll A is done, share Link 2 so your friend can take Roll B on the right!
+          Capture 3 festive photos for the left side of the strip. Once Roll A is done, share Link 2 so your friend on another phone or PC can take Roll B!
         </p>
 
         <div class="viewfinder-wrap">
@@ -553,17 +576,17 @@
         <div id="roll2CompleteBar" class="complete-bar hidden">
           <div class="complete-bar-text">
             <strong>🎄 Roll B is complete!</strong>
-            <span>Finish to reveal the full 6-photo strip on both screens.</span>
+            <span>Finish to reveal the full 6-photo strip on both devices.</span>
           </div>
           <button id="finishStripBtn" class="btn btn-gold btn-block-mobile">✨ Reveal Twin-Roll Strip</button>
         </div>
       </div>
 
       <div id="shareView" class="card share-card hidden">
-        <div class="share-badge">🎅 ROLL A LOCKED & READY</div>
+        <div class="share-badge">🎅 ROLL A LOCKED & UPLOADED</div>
         <h2 class="card-title">Send Link 2 to Your Partner</h2>
         <p class="card-desc">
-          Anyone with <strong>Link 2</strong> can open the booth on mobile or PC and take (or retake) the 3 photos in Roll B. As soon as they finish their 3rd shot, the full strip appears on <strong>both</strong> screens automatically!
+          When your partner opens <strong>Link 2</strong> on their phone or PC, they will see your 3 Roll A photos on the left and capture Roll B on the right. As soon as they finish their 3rd shot, the complete 6-photo strip appears on <strong>both</strong> devices!
         </p>
 
         <div class="link-box highlight-gold">
@@ -712,7 +735,25 @@
 
   <canvas id="exportCanvas" width="1080" height="1460" hidden></canvas>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDwGIHFHn2UV0BhzaUtPKGg6YTfhgaVUYQ",
+      authDomain: "photo-a6e1a.firebaseapp.com",
+      projectId: "photo-a6e1a",
+      storageBucket: "photo-a6e1a.firebasestorage.app",
+      messagingSenderId: "191009246066",
+      appId: "1:191009246066:web:f7de7d04feebeacb5b2beb",
+      measurementId: "G-K9F44RTYNB"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch (_) {}
+    const db = getFirestore(app);
+
     const params = new URLSearchParams(window.location.search);
     let sessionId = params.get("session");
     const initialRollParam = (params.get("roll") || "").toUpperCase();
@@ -750,6 +791,7 @@
     };
 
     const el = {
+      syncStatusPill: document.getElementById("syncStatusPill"),
       roleBadge: document.getElementById("roleBadge"),
       soloTestBtn: document.getElementById("soloTestBtn"),
       newBoothBtn: document.getElementById("newBoothBtn"),
@@ -804,9 +846,9 @@
     };
 
     const STORAGE_KEY = `northpole_booth_${state.sessionId}`;
-    const channel = "BroadcastChannel" in window ? new BroadcastChannel(STORAGE_KEY) : null;
+    const localChannel = "BroadcastChannel" in window ? new BroadcastChannel(STORAGE_KEY) : null;
 
-    function saveSessionState() {
+    async function saveSessionState() {
       const payload = {
         sessionId: state.sessionId,
         roll1Photos: state.roll1Photos,
@@ -818,40 +860,77 @@
         showStamps: state.showStamps,
         updatedAt: Date.now()
       };
+
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
-      if (channel) channel.postMessage(payload);
+      if (localChannel) localChannel.postMessage(payload);
+
+      try {
+        el.syncStatusPill.textContent = "☁️ Syncing...";
+        await setDoc(doc(db, "photobooth_sessions", state.sessionId), payload, { merge: true });
+        el.syncStatusPill.textContent = "☁️ Cloud Synced";
+        el.syncStatusPill.className = "sync-pill cloud-online";
+      } catch (err) {
+        console.error("Firestore save error:", err);
+        el.syncStatusPill.textContent = "⚠️ Sync Error";
+        el.syncStatusPill.className = "sync-pill cloud-warn";
+        showToast("⚠️ Enable Firestore in Firebase Console (test mode).");
+      }
     }
 
-    function loadSessionState() {
+    function initRealtimeSync() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) applyIncomingSessionData(JSON.parse(raw));
       } catch (_) {}
+
+      if (localChannel) localChannel.onmessage = (e) => applyIncomingSessionData(e.data);
+      window.addEventListener("storage", (e) => {
+        if (e.key === STORAGE_KEY && e.newValue) applyIncomingSessionData(JSON.parse(e.newValue));
+      });
+
+      onSnapshot(
+        doc(db, "photobooth_sessions", state.sessionId),
+        (snapshot) => {
+          el.syncStatusPill.textContent = "☁️ Cloud Live";
+          el.syncStatusPill.className = "sync-pill cloud-online";
+          if (snapshot.exists()) {
+            applyIncomingSessionData(snapshot.data());
+          }
+        },
+        (error) => {
+          console.error("Firestore listener error:", error);
+          el.syncStatusPill.textContent = "⚠️ Check Firestore";
+          el.syncStatusPill.className = "sync-pill cloud-warn";
+        }
+      );
     }
 
     function applyIncomingSessionData(data) {
       if (!data) return;
       const wasCompleted = state.completed;
+
       state.roll1Photos = data.roll1Photos || [null, null, null];
       state.roll2Photos = data.roll2Photos || [null, null, null];
       state.roll1Locked = Boolean(data.roll1Locked);
       state.completed = Boolean(data.completed);
-      if (data.caption) { state.caption = data.caption; el.captionInput.value = data.caption; }
+
+      if (data.caption && document.activeElement !== el.captionInput) {
+        state.caption = data.caption;
+        el.captionInput.value = data.caption;
+      }
       if (data.theme) state.theme = data.theme;
-      if (typeof data.showStamps === "boolean") { state.showStamps = data.showStamps; el.stampsToggle.checked = data.showStamps; }
+      if (typeof data.showStamps === "boolean") {
+        state.showStamps = data.showStamps;
+        el.stampsToggle.checked = data.showStamps;
+      }
 
       if (!wasCompleted && state.completed && !state.celebrated) {
         state.celebrated = true;
-        showToast("🎄 Roll B Complete! Your Twin-Roll Strip is ready!");
+        showToast("🎄 Roll B Complete! Full Twin-Roll Strip unlocked!");
         playHolidayChime();
       }
       renderAll();
     }
-
-    if (channel) channel.onmessage = (event) => applyIncomingSessionData(event.data);
-    window.addEventListener("storage", (event) => {
-      if (event.key === STORAGE_KEY && event.newValue) applyIncomingSessionData(JSON.parse(event.newValue));
-    });
 
     async function startCamera() {
       stopCamera();
@@ -910,14 +989,14 @@
       setTimeout(() => el.flashOverlay.classList.remove("flash"), 80);
 
       const canvas = document.createElement("canvas");
-      canvas.width = 800;
-      canvas.height = 600;
+      canvas.width = 560;
+      canvas.height = 420;
       const ctx = canvas.getContext("2d");
       ctx.filter = FILTERS[state.filter] || "none";
 
       if (state.stream && el.video.readyState >= 2) {
-        const vw = el.video.videoWidth || 800;
-        const vh = el.video.videoHeight || 600;
+        const vw = el.video.videoWidth || 560;
+        const vh = el.video.videoHeight || 420;
         const targetRatio = 4 / 3;
         let sx = 0, sy = 0, sw = vw, sh = vh;
         if (vw / vh > targetRatio) { sw = vh * targetRatio; sx = (vw - sw) / 2; }
@@ -935,7 +1014,7 @@
         return;
       }
 
-      storeCapturedPhoto(canvas.toDataURL("image/jpeg", 0.88));
+      storeCapturedPhoto(canvas.toDataURL("image/jpeg", 0.72));
     }
 
     function handleFileUpload(file) {
@@ -945,39 +1024,41 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement("canvas");
-          canvas.width = 800;
-          canvas.height = 600;
+          canvas.width = 560;
+          canvas.height = 420;
           const ctx = canvas.getContext("2d");
           ctx.filter = FILTERS[state.filter] || "none";
           const targetRatio = 4 / 3;
           let sx = 0, sy = 0, sw = img.width, sh = img.height;
           if (img.width / img.height > targetRatio) { sw = img.height * targetRatio; sx = (img.width - sw) / 2; }
           else { sh = img.width / targetRatio; sy = (img.height - sh) / 2; }
-          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 800, 600);
-          storeCapturedPhoto(canvas.toDataURL("image/jpeg", 0.88));
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 560, 420);
+          storeCapturedPhoto(canvas.toDataURL("image/jpeg", 0.72));
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    function storeCapturedPhoto(dataUrl) {
+    async function storeCapturedPhoto(dataUrl) {
       const targetArray = state.activeRole === "A" ? state.roll1Photos : state.roll2Photos;
+      const capturedSlotNumber = state.selectedSlot + 1;
       targetArray[state.selectedSlot] = dataUrl;
+
       const nextEmpty = targetArray.findIndex((p) => p === null);
       if (nextEmpty !== -1) state.selectedSlot = nextEmpty;
 
       if (state.activeRole === "B" && targetArray.every(Boolean)) {
         state.completed = true;
         state.celebrated = true;
-        showToast("🎄 All 3 Roll B shots done! Strip revealed for both users!");
+        showToast("🎄 All 3 Roll B shots done! Strip revealed for both devices!");
         playHolidayChime();
       } else {
-        showToast(`📸 Captured Frame ${state.activeRole}${state.selectedSlot + 1}!`);
+        showToast(`📸 Captured Frame ${state.activeRole}${capturedSlotNumber}!`);
       }
 
-      saveSessionState();
       renderAll();
+      await saveSessionState();
     }
 
     async function renderHighResStripCanvas() {
@@ -1089,7 +1170,7 @@
     }
 
     async function downloadPhotostripPNG() {
-      showToast("🎞️ Generating high-res PNG...");
+      showToast("🎞️ Generating full 6-photo strip...");
       const canvas = await renderHighResStripCanvas();
       canvas.toBlob((blob) => {
         if (!blob) return;
@@ -1119,7 +1200,6 @@
     function renderAll() {
       const isRoleA = state.activeRole === "A";
       const currentPhotos = isRoleA ? state.roll1Photos : state.roll2Photos;
-      const roll1Count = state.roll1Photos.filter(Boolean).length;
       const roll2Count = state.roll2Photos.filter(Boolean).length;
 
       el.roleBadge.textContent = isRoleA ? "Roll A • Creator (Link 1)" : "Roll B • Partner (Link 2)";
@@ -1151,7 +1231,7 @@
       el.stepTitle.textContent = isRoleA ? "Step 1: Snap Roll A (3 Photos)" : "Step 2: Snap Roll B (3 Photos)";
       el.stepDesc.textContent = isRoleA
         ? "Take 3 festive shots for Roll A. Then lock Roll A and send Link 2 to your partner!"
-        : "Roll A is waiting on the left! Take 3 photos for Roll B on the right—when you finish shot #3, the strip reveals for both of you.";
+        : "Your partner's Roll A is loaded on the left! Take 3 photos for Roll B on the right—when you finish shot #3, the full strip reveals for both of you.";
 
       el.slotPills.forEach((pill, idx) => {
         pill.classList.toggle("active", idx === state.selectedSlot);
@@ -1159,6 +1239,7 @@
       });
 
       el.retakeCurrentBtn.disabled = !currentPhotos[state.selectedSlot];
+      const roll1Count = state.roll1Photos.filter(Boolean).length;
       el.roll1CompleteBar.classList.toggle("hidden", !(isRoleA && roll1Count === 3 && !state.roll1Locked));
       el.roll2CompleteBar.classList.toggle("hidden", !(!isRoleA && roll2Count === 3));
 
@@ -1188,11 +1269,11 @@
 
     el.shutterBtn.addEventListener("click", () => triggerShutter(true));
     el.instantSnapBtn.addEventListener("click", () => triggerShutter(false));
-    el.retakeCurrentBtn.addEventListener("click", () => {
+    el.retakeCurrentBtn.addEventListener("click", async () => {
       const arr = state.activeRole === "A" ? state.roll1Photos : state.roll2Photos;
       arr[state.selectedSlot] = null;
-      saveSessionState();
       renderAll();
+      await saveSessionState();
     });
 
     el.slotPills.forEach((pill, idx) => pill.addEventListener("click", () => { state.selectedSlot = idx; renderAll(); }));
@@ -1219,8 +1300,18 @@
     el.quickUploadInput.addEventListener("change", (e) => handleFileUpload(e.target.files[0]));
     el.retryCameraBtn.addEventListener("click", startCamera);
 
-    el.lockRoll1Btn.addEventListener("click", () => { state.roll1Locked = true; saveSessionState(); renderAll(); showToast("🎁 Roll A locked! Copy Link 2 to invite your partner."); });
-    el.editRoll1Btn.addEventListener("click", () => { state.roll1Locked = false; saveSessionState(); renderAll(); });
+    el.lockRoll1Btn.addEventListener("click", async () => {
+      state.roll1Locked = true;
+      renderAll();
+      await saveSessionState();
+      showToast("🎁 Roll A saved to Firebase! Send Link 2 to your partner.");
+    });
+
+    el.editRoll1Btn.addEventListener("click", async () => {
+      state.roll1Locked = false;
+      renderAll();
+      await saveSessionState();
+    });
 
     el.openLink2HereBtn.addEventListener("click", () => {
       state.activeRole = "B";
@@ -1246,10 +1337,18 @@
       window.location.href = `${window.location.pathname}?session=${generateSessionId()}&roll=A`;
     });
 
-    el.finishStripBtn.addEventListener("click", () => { state.completed = true; state.celebrated = true; saveSessionState(); renderAll(); });
-    el.retakeRoll2FromDoneBtn.addEventListener("click", () => {
+    el.finishStripBtn.addEventListener("click", async () => {
+      state.completed = true;
+      state.celebrated = true;
+      renderAll();
+      await saveSessionState();
+    });
+
+    el.retakeRoll2FromDoneBtn.addEventListener("click", async () => {
       state.activeRole = "B"; state.completed = false; state.celebrated = false; state.selectedSlot = 0;
-      updateUrlParams(state.sessionId, "B"); saveSessionState(); renderAll();
+      updateUrlParams(state.sessionId, "B");
+      renderAll();
+      await saveSessionState();
     });
 
     el.copyLink1Btn.addEventListener("click", () => copyText(el.link1Input.value, "Link 1 copied!"));
@@ -1266,9 +1365,9 @@
     el.quickDownloadBtn.addEventListener("click", downloadPhotostripPNG);
     el.shareStripImageBtn.addEventListener("click", sharePhotostripImage);
 
-    el.captionInput.addEventListener("input", (e) => { state.caption = e.target.value; saveSessionState(); renderAll(); });
-    el.themeBtns.forEach((btn) => btn.addEventListener("click", () => { state.theme = btn.dataset.theme; saveSessionState(); renderAll(); }));
-    el.stampsToggle.addEventListener("change", (e) => { state.showStamps = e.target.checked; saveSessionState(); renderAll(); });
+    el.captionInput.addEventListener("input", (e) => { state.caption = e.target.value; renderAll(); saveSessionState(); });
+    el.themeBtns.forEach((btn) => btn.addEventListener("click", () => { state.theme = btn.dataset.theme; renderAll(); saveSessionState(); }));
+    el.stampsToggle.addEventListener("change", (e) => { state.showStamps = e.target.checked; renderAll(); saveSessionState(); });
 
     function generateSessionId() { return Math.random().toString(36).substring(2, 8).toUpperCase(); }
     function updateUrlParams(session, roll) {
@@ -1346,7 +1445,7 @@
     }
 
     initDecorations();
-    loadSessionState();
+    initRealtimeSync();
     renderAll();
     startCamera();
   </script>
