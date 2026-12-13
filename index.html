@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f291e" />
-  <title>REACH PHOTOBOOTH SHOP 6-Photo Photobooth • Free Cloud Sync</title>
+  <title>North Pole 6-Photo Booth • Solo 6-Shot & Optional Partner Link</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -176,15 +176,15 @@
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
-      background: rgba(139, 30, 36, 0.85);
-      border: 1px solid rgba(255, 180, 180, 0.35);
-      color: #fff;
+      background: rgba(30, 111, 76, 0.35);
+      border: 1px solid rgba(74, 210, 149, 0.45);
+      color: #d6fbe9;
     }
 
-    .role-badge.user2 {
-      background: rgba(212, 175, 55, 0.2);
-      border-color: var(--gold-500);
-      color: var(--gold-200);
+    .role-badge.shared {
+      background: rgba(139, 30, 36, 0.85);
+      border-color: rgba(255, 180, 180, 0.35);
+      color: #fff;
     }
 
     .btn {
@@ -335,6 +335,7 @@
       border: 1px solid rgba(212, 175, 55, 0.45);
     }
 
+    .share-note { margin: 8px 0 0; font-size: 0.78rem; color: var(--text-muted); line-height: 1.45; }
     .share-row { display: flex; gap: 8px; margin-top: 8px; }
     .share-row input, #captionInput {
       flex: 1; min-width: 0; background: rgba(8, 24, 17, 0.9);
@@ -457,14 +458,15 @@
         <span class="brand-crest">🎄</span>
         <div>
           <h1 class="brand-title">North Pole 6-Photo Booth</h1>
-          <p class="brand-subtitle">Free Cloud-Synced Holiday Strip</p>
+          <p id="modeSubtitle" class="brand-subtitle">Solo 6-Photo Mode • Shoot All 6 Here</p>
         </div>
       </div>
 
       <div class="header-actions">
-        <span id="syncStatusPill" class="sync-pill">Connecting...</span>
-        <span id="roleBadge" class="role-badge">User 1 • Photos 1–3</span>
-        <button id="newSessionBtn" class="btn btn-outline-gold btn-sm">+ New Session</button>
+        <span id="syncStatusPill" class="sync-pill">Solo Local</span>
+        <span id="roleBadge" class="role-badge">Solo • All 6 Slots</span>
+        <button id="toggleShareModeBtn" class="btn btn-outline-gold btn-sm">👥 2-User Link Mode</button>
+        <button id="clearAllPhotosBtn" class="btn btn-ghost btn-sm">🗑️ Reset Strip</button>
       </div>
     </div>
   </header>
@@ -474,7 +476,7 @@
       <div class="card booth-card">
         <div class="card-header">
           <div>
-            <span id="roleEyebrow" class="eyebrow">USER 1 • SLOTS 1–3</span>
+            <span id="modeEyebrow" class="eyebrow">PRIMARY MODE • ALL 6 ON THIS DEVICE</span>
             <h2 id="activeSlotHeading" class="card-title">Frame 1 of 6</h2>
           </div>
           <div class="slot-pills" id="slotPills">
@@ -488,7 +490,7 @@
         </div>
 
         <p id="slotDesc" class="card-desc">
-          Take your photos, then share the invite link below with User 2 so they can add their photos to the same strip in real time.
+          Snap all 6 photos right here on this device in order (1 → 6). Want another person to shoot slots 4–6 from their own link? Click <strong>2-User Link Mode</strong> above.
         </p>
 
         <div class="viewfinder-wrap">
@@ -537,12 +539,22 @@
         </div>
       </div>
 
-      <div class="card share-box">
-        <span class="eyebrow">SHARE WITH ANOTHER USER</span>
-        <h3 class="mini-title">Partner Invite Link (User 2)</h3>
+      <!-- Optional 2-User Link Panel: hidden until user presses "2-User Link Mode" or opens a ?room= link -->
+      <div id="partnerRoomPanel" class="card share-box hidden">
+        <span class="eyebrow">OPTIONAL 2-USER SHARED ROOM</span>
+        <h3 id="partnerLinkHeading" class="mini-title">Create Room & Share User 2 Link</h3>
+
         <div class="share-row">
-          <input type="text" id="partnerLinkInput" readonly aria-label="Share link for User 2" />
-          <button id="copyPartnerLinkBtn" class="btn btn-gold btn-sm">Copy Link</button>
+          <button id="createRoomBtn" class="btn btn-gold btn-sm">✨ Create New Room</button>
+          <button id="backToSoloBtn" class="btn btn-ghost btn-sm">Back to Solo (1 Device)</button>
+        </div>
+
+        <div id="roomLinkControls" class="hidden">
+          <div class="share-row">
+            <input type="text" id="partnerLinkInput" readonly aria-label="Partner invite link for this room" />
+            <button id="copyPartnerLinkBtn" class="btn btn-gold btn-sm">Copy Link</button>
+          </div>
+          <p class="share-note">This link always joins User 2 into this exact room. Creating a new room makes a different link for that new room.</p>
         </div>
       </div>
 
@@ -599,7 +611,7 @@
     <aside class="preview-panel">
       <div class="preview-sticky">
         <div class="preview-header">
-          <span class="preview-label">🎞️ 6-PHOTO SHARED STRIP</span>
+          <span class="preview-label">🎞️ 6-PHOTO STRIP</span>
           <button id="quickDownloadBtn" class="btn btn-gold btn-sm">⬇️ Download PNG</button>
         </div>
 
@@ -608,20 +620,20 @@
 
           <div class="strip-columns">
             <div class="strip-col">
-              <div class="col-header">USER 1 (1–3)</div>
+              <div class="col-header">FRAMES 1–3</div>
               <div class="photo-slot selected-slot" data-index="0">
                 <img id="img-slot-0" alt="Photo 1" class="hidden" />
-                <div class="slot-placeholder"><span>1</span><small>User 1</small></div>
+                <div class="slot-placeholder"><span>1</span><small>Slot 1</small></div>
                 <span class="stamp-corner" id="stamp-0">❄️</span>
               </div>
               <div class="photo-slot" data-index="1">
                 <img id="img-slot-1" alt="Photo 2" class="hidden" />
-                <div class="slot-placeholder"><span>2</span><small>User 1</small></div>
+                <div class="slot-placeholder"><span>2</span><small>Slot 2</small></div>
                 <span class="stamp-corner" id="stamp-1">🎄</span>
               </div>
               <div class="photo-slot" data-index="2">
                 <img id="img-slot-2" alt="Photo 3" class="hidden" />
-                <div class="slot-placeholder"><span>3</span><small>User 1</small></div>
+                <div class="slot-placeholder"><span>3</span><small>Slot 3</small></div>
                 <span class="stamp-corner" id="stamp-2">✨</span>
               </div>
             </div>
@@ -629,20 +641,20 @@
             <div class="strip-perforation" aria-hidden="true"></div>
 
             <div class="strip-col">
-              <div class="col-header">USER 2 (4–6)</div>
+              <div class="col-header">FRAMES 4–6</div>
               <div class="photo-slot" data-index="3">
                 <img id="img-slot-3" alt="Photo 4" class="hidden" />
-                <div class="slot-placeholder"><span>4</span><small>User 2</small></div>
+                <div class="slot-placeholder"><span>4</span><small>Slot 4</small></div>
                 <span class="stamp-corner" id="stamp-3">🎁</span>
               </div>
               <div class="photo-slot" data-index="4">
                 <img id="img-slot-4" alt="Photo 5" class="hidden" />
-                <div class="slot-placeholder"><span>5</span><small>User 2</small></div>
+                <div class="slot-placeholder"><span>5</span><small>Slot 5</small></div>
                 <span class="stamp-corner" id="stamp-4">⭐</span>
               </div>
               <div class="photo-slot" data-index="5">
                 <img id="img-slot-5" alt="Photo 6" class="hidden" />
-                <div class="slot-placeholder"><span>6</span><small>User 2</small></div>
+                <div class="slot-placeholder"><span>6</span><small>Slot 6</small></div>
                 <span class="stamp-corner" id="stamp-5">🔔</span>
               </div>
             </div>
@@ -680,21 +692,22 @@
 
     const DEFAULT_STAMPS = ["❄️", "🎄", "✨", "🎁", "⭐", "🔔"];
 
-    const params = new URLSearchParams(window.location.search);
-    let sessionId = params.get("session");
-    const roleParam = params.get("role");
-    const isUser2 = roleParam === "2" || roleParam === "B";
-
-    if (!sessionId) {
-      sessionId = Math.random().toString(36).substring(2, 8).toUpperCase();
-      const nextUrl = new URL(window.location.href);
-      nextUrl.searchParams.set("session", sessionId);
-      nextUrl.searchParams.set("role", isUser2 ? "2" : "1");
-      window.history.replaceState({}, "", nextUrl.toString());
+    function createUniqueRoomId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
+      }
+      return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`.toUpperCase();
     }
 
+    const params = new URLSearchParams(window.location.search);
+    const urlRoomId = (params.get("room") || params.get("session") || "").trim().toUpperCase();
+    const roleParam = params.get("role");
+    const hasSharedRoom = Boolean(urlRoomId);
+    const isUser2 = hasSharedRoom && (roleParam === "2" || roleParam === "B");
+
     const state = {
-      sessionId,
+      sharedMode: hasSharedRoom,
+      roomId: hasSharedRoom ? urlRoomId : null,
       userSlot: isUser2 ? "user2" : "user1",
       photos: [null, null, null, null, null, null],
       stamps: [...DEFAULT_STAMPS],
@@ -709,7 +722,8 @@
       mirrored: true,
       facingMode: "user",
       stream: null,
-      isCountingDown: false
+      isCountingDown: false,
+      unsubscribe: null
     };
 
     const FILTERS = {
@@ -721,13 +735,20 @@
     };
 
     const el = {
+      modeSubtitle: document.getElementById("modeSubtitle"),
+      modeEyebrow: document.getElementById("modeEyebrow"),
       syncStatusPill: document.getElementById("syncStatusPill"),
       roleBadge: document.getElementById("roleBadge"),
-      roleEyebrow: document.getElementById("roleEyebrow"),
-      slotDesc: document.getElementById("slotDesc"),
-      newSessionBtn: document.getElementById("newSessionBtn"),
+      toggleShareModeBtn: document.getElementById("toggleShareModeBtn"),
+      clearAllPhotosBtn: document.getElementById("clearAllPhotosBtn"),
+      partnerRoomPanel: document.getElementById("partnerRoomPanel"),
+      partnerLinkHeading: document.getElementById("partnerLinkHeading"),
+      createRoomBtn: document.getElementById("createRoomBtn"),
+      backToSoloBtn: document.getElementById("backToSoloBtn"),
+      roomLinkControls: document.getElementById("roomLinkControls"),
       partnerLinkInput: document.getElementById("partnerLinkInput"),
       copyPartnerLinkBtn: document.getElementById("copyPartnerLinkBtn"),
+      slotDesc: document.getElementById("slotDesc"),
       activeSlotHeading: document.getElementById("activeSlotHeading"),
       stickerTargetNum: document.getElementById("stickerTargetNum"),
       quickDownloadBtn: document.getElementById("quickDownloadBtn"),
@@ -764,13 +785,77 @@
       toast: document.getElementById("toast")
     };
 
-    // Free Firestore-only sync: stores compact JPEG data URLs directly inside sessions/{sessionId}
-    async function syncSessionToFirestore() {
+    function getPartnerLinkForRoom(roomCode) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("session");
+      url.searchParams.set("room", roomCode);
+      url.searchParams.set("role", "2");
+      return url.toString();
+    }
+
+    function detachRoomListener() {
+      if (typeof state.unsubscribe === "function") {
+        state.unsubscribe();
+        state.unsubscribe = null;
+      }
+    }
+
+    function switchToSoloMode() {
+      detachRoomListener();
+      state.sharedMode = false;
+      state.roomId = null;
+      state.userSlot = "user1";
+      state.selectedSlot = 0;
+
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete("room");
+      cleanUrl.searchParams.delete("session");
+      cleanUrl.searchParams.delete("role");
+      window.history.replaceState({}, "", cleanUrl.toString());
+
+      el.partnerRoomPanel.classList.add("hidden");
+      el.roomLinkControls.classList.add("hidden");
+      el.syncStatusPill.textContent = "Solo Local";
+      el.syncStatusPill.className = "sync-pill";
+      renderAll();
+    }
+
+    async function activateRoom(roomCode, asUser2 = false, createFreshDoc = false) {
+      const cleanCode = (roomCode || "").trim().toUpperCase();
+      if (!cleanCode) return;
+
+      detachRoomListener();
+      state.sharedMode = true;
+      state.roomId = cleanCode;
+      state.userSlot = asUser2 ? "user2" : "user1";
+      state.selectedSlot = asUser2 ? 3 : 0;
+
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.delete("session");
+      nextUrl.searchParams.set("room", cleanCode);
+      nextUrl.searchParams.set("role", asUser2 ? "2" : "1");
+      window.history.replaceState({}, "", nextUrl.toString());
+
+      el.partnerRoomPanel.classList.remove("hidden");
+      el.roomLinkControls.classList.remove("hidden");
+      el.partnerLinkHeading.textContent = `User 2 Link for Room #${cleanCode}`;
+      el.partnerLinkInput.value = getPartnerLinkForRoom(cleanCode);
+
+      if (createFreshDoc) {
+        await syncRoomToFirestore({ createdAt: Date.now() });
+      }
+      subscribeToRoom(cleanCode);
+      renderAll();
+    }
+
+    async function syncRoomToFirestore(extraFields = {}) {
+      if (!state.sharedMode || !state.roomId) return;
       try {
         el.syncStatusPill.textContent = "☁️ Syncing...";
         await setDoc(
-          doc(db, "sessions", state.sessionId),
+          doc(db, "sessions", state.roomId),
           {
+            roomId: state.roomId,
             p0: state.photos[0] || "",
             p1: state.photos[1] || "",
             p2: state.photos[2] || "",
@@ -781,51 +866,53 @@
             theme: state.theme,
             stamps: state.stamps,
             showStamps: state.showStamps,
-            updatedAt: Date.now()
+            updatedAt: Date.now(),
+            ...extraFields
           },
           { merge: true }
         );
-        el.syncStatusPill.textContent = "☁️ Free Sync Live";
+        el.syncStatusPill.textContent = `☁️ Room #${state.roomId}`;
         el.syncStatusPill.className = "sync-pill cloud-online";
       } catch (err) {
         console.error("Firestore sync error:", err);
         el.syncStatusPill.textContent = "⚠️ Check Firestore Rules";
         el.syncStatusPill.className = "sync-pill cloud-warn";
-        showToast("⚠️ Enable Firestore Database & open rules in Firebase Console.");
       }
     }
 
-    onSnapshot(
-      doc(db, "sessions", state.sessionId),
-      (docSnap) => {
-        el.syncStatusPill.textContent = "☁️ Free Sync Live";
-        el.syncStatusPill.className = "sync-pill cloud-online";
-        if (!docSnap.exists()) return;
+    function subscribeToRoom(roomCode) {
+      state.unsubscribe = onSnapshot(
+        doc(db, "sessions", roomCode),
+        (docSnap) => {
+          el.syncStatusPill.textContent = `☁️ Room #${roomCode}`;
+          el.syncStatusPill.className = "sync-pill cloud-online";
+          if (!docSnap.exists()) return;
 
-        const data = docSnap.data();
-        const incoming = [data.p0, data.p1, data.p2, data.p3, data.p4, data.p5];
-        state.photos = incoming.map((val, idx) => (val ? val : null));
+          const data = docSnap.data();
+          const incoming = [data.p0, data.p1, data.p2, data.p3, data.p4, data.p5];
+          state.photos = incoming.map((val) => (val ? val : null));
 
-        if (Array.isArray(data.stamps) && data.stamps.length === 6) {
-          state.stamps = data.stamps;
+          if (Array.isArray(data.stamps) && data.stamps.length === 6) {
+            state.stamps = data.stamps;
+          }
+          if (typeof data.caption === "string" && document.activeElement !== el.captionInput) {
+            state.caption = data.caption;
+            el.captionInput.value = data.caption;
+          }
+          if (typeof data.theme === "string") state.theme = data.theme;
+          if (typeof data.showStamps === "boolean") {
+            state.showStamps = data.showStamps;
+            el.stampsToggle.checked = data.showStamps;
+          }
+          renderAll();
+        },
+        (error) => {
+          console.error("Snapshot error:", error);
+          el.syncStatusPill.textContent = "⚠️ Check Firestore Rules";
+          el.syncStatusPill.className = "sync-pill cloud-warn";
         }
-        if (typeof data.caption === "string" && document.activeElement !== el.captionInput) {
-          state.caption = data.caption;
-          el.captionInput.value = data.caption;
-        }
-        if (typeof data.theme === "string") state.theme = data.theme;
-        if (typeof data.showStamps === "boolean") {
-          state.showStamps = data.showStamps;
-          el.stampsToggle.checked = data.showStamps;
-        }
-        renderAll();
-      },
-      (error) => {
-        console.error("Snapshot error:", error);
-        el.syncStatusPill.textContent = "⚠️ Check Firestore Rules";
-        el.syncStatusPill.className = "sync-pill cloud-warn";
-      }
-    );
+      );
+    }
 
     async function startCamera() {
       stopCamera();
@@ -883,7 +970,6 @@
       el.flashOverlay.classList.add("flash");
       setTimeout(() => el.flashOverlay.classList.remove("flash"), 80);
 
-      // 480x360 @ 0.58 quality keeps each image ~40 KB so all 6 fit inside Firestore's free 1 MiB document limit
       const canvas = document.createElement("canvas");
       canvas.width = 480;
       canvas.height = 360;
@@ -941,12 +1027,27 @@
       state.photos[slotIdx] = dataUrl;
       advanceSlotAfterCapture(slotIdx);
       renderAll();
-      await syncSessionToFirestore();
-      showToast(`📸 Frame ${slotIdx + 1} synced!`);
+      if (state.sharedMode) {
+        await syncRoomToFirestore();
+        showToast(`📸 Frame ${slotIdx + 1} synced to Room #${state.roomId}!`);
+      } else {
+        showToast(`📸 Saved Frame ${slotIdx + 1} on this device!`);
+      }
     }
 
     function advanceSlotAfterCapture(justCaptured) {
-      const range = state.userSlot === "user1" ? [0, 1, 2] : [3, 4, 5];
+      if (!state.sharedMode) {
+        // Primary solo flow: cycle through all 6 slots (0..5) on this device
+        const nextEmpty = state.photos.findIndex((p, idx) => idx !== justCaptured && !p);
+        if (nextEmpty !== -1) {
+          state.selectedSlot = nextEmpty;
+        } else {
+          state.selectedSlot = (justCaptured + 1) % 6;
+        }
+        return;
+      }
+
+      const range = state.userSlot === "user2" ? [3, 4, 5] : [0, 1, 2];
       const nextInRange = range.find((i) => i !== justCaptured && !state.photos[i]);
       if (nextInRange !== undefined) {
         state.selectedSlot = nextInRange;
@@ -992,7 +1093,8 @@
       ctx.fillText("✦ NORTH POLE FILM CO. • 6-SHOT EDITION ✦", W / 2, 82);
 
       ctx.fillStyle = primaryText; ctx.font = "700 20px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText("USER 1 (1–3)", 295, 130); ctx.fillText("USER 2 (4–6)", 785, 130);
+      ctx.fillText(state.sharedMode ? "USER 1 (1–3)" : "FRAMES 1–3", 295, 130);
+      ctx.fillText(state.sharedMode ? "USER 2 (4–6)" : "FRAMES 4–6", 785, 130);
 
       ctx.fillStyle = isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)";
       for (let y = 140; y <= 1245; y += 26) {
@@ -1009,7 +1111,8 @@
       ctx.fillText((state.caption || "MERRY CHRISTMAS • 2026").toUpperCase(), W / 2, 1335);
 
       ctx.fillStyle = accentText; ctx.font = "600 20px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText(`SESSION #${state.sessionId} • DEC 2026`, W / 2, 1382);
+      const tag = state.sharedMode && state.roomId ? `ROOM #${state.roomId}` : "SOLO 6-SHOT";
+      ctx.fillText(`${tag} • DEC 2026`, W / 2, 1382);
       return canvas;
     }
 
@@ -1085,7 +1188,7 @@
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = `north-pole-strip-${state.sessionId}.png`;
+        link.download = `north-pole-strip-${state.roomId || "solo"}.png`;
         document.body.appendChild(link);
         link.click();
         link.remove();
@@ -1095,18 +1198,23 @@
     }
 
     function renderAll() {
-      const shareUrl = new URL(window.location.href);
-      shareUrl.searchParams.set("session", state.sessionId);
-      shareUrl.searchParams.set("role", "2");
-      el.partnerLinkInput.value = shareUrl.toString();
-
-      const isSecondUser = state.userSlot === "user2";
-      el.roleBadge.textContent = isSecondUser ? "User 2 • Photos 4–6" : "User 1 • Photos 1–3";
-      el.roleBadge.className = `role-badge${isSecondUser ? " user2" : ""}`;
-      el.roleEyebrow.textContent = isSecondUser ? "USER 2 • SLOTS 4–6" : "USER 1 • SLOTS 1–3";
-      el.slotDesc.textContent = isSecondUser
-        ? "Connected to the shared session! Snap or upload photos into slots 4–6 to complete the strip together."
-        : "Take your photos, then share the invite link below with User 2 so they can add their photos to the same strip.";
+      if (!state.sharedMode) {
+        el.modeSubtitle.textContent = "Solo 6-Photo Mode • Shoot All 6 Here";
+        el.modeEyebrow.textContent = "PRIMARY MODE • ALL 6 ON THIS DEVICE";
+        el.roleBadge.textContent = "Solo • All 6 Slots";
+        el.roleBadge.className = "role-badge";
+        el.slotDesc.innerHTML =
+          "Snap all 6 photos right here on this device in order (1 → 6). Want another person to join from a link? Click <strong>2-User Link Mode</strong>.";
+      } else {
+        const isSecondUser = state.userSlot === "user2";
+        el.modeSubtitle.textContent = `Room #${state.roomId || ""} • 2-User Shared Mode`;
+        el.modeEyebrow.textContent = isSecondUser ? "2-USER MODE • USER 2 (SLOTS 4–6)" : "2-USER MODE • USER 1 (SLOTS 1–3)";
+        el.roleBadge.textContent = isSecondUser ? "User 2 • Photos 4–6" : "User 1 • Photos 1–3";
+        el.roleBadge.className = "role-badge shared";
+        el.slotDesc.textContent = isSecondUser
+          ? `Connected to Room #${state.roomId}. Take or upload photos into slots 4–6 to sync with User 1.`
+          : `Room #${state.roomId} active. Share the User 2 link below so your partner joins this exact room.`;
+      }
 
       el.activeSlotHeading.textContent = `Frame ${state.selectedSlot + 1} of 6`;
       el.stickerTargetNum.textContent = String(state.selectedSlot + 1);
@@ -1157,21 +1265,36 @@
       el.themeBtns.forEach((btn) => btn.classList.toggle("active", btn.dataset.theme === state.theme));
     }
 
+    el.toggleShareModeBtn.addEventListener("click", () => {
+      el.partnerRoomPanel.classList.toggle("hidden");
+    });
+
+    el.createRoomBtn.addEventListener("click", async () => {
+      const newCode = createUniqueRoomId();
+      await activateRoom(newCode, false, true);
+      showToast(`✨ Created Room #${newCode}! Share its User 2 link.`);
+    });
+
+    el.backToSoloBtn.addEventListener("click", () => {
+      switchToSoloMode();
+      showToast("📱 Switched back to Solo 6-Photo Mode.");
+    });
+
     el.copyPartnerLinkBtn.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(el.partnerLinkInput.value);
-        showToast("🔗 Invite link copied! Send it to User 2.");
+        showToast(`🔗 User 2 link for Room #${state.roomId} copied!`);
       } catch {
         showToast("Select and copy the link manually.");
       }
     });
 
-    el.newSessionBtn.addEventListener("click", () => {
-      const freshId = Math.random().toString(36).substring(2, 8).toUpperCase();
-      const next = new URL(window.location.href);
-      next.searchParams.set("session", freshId);
-      next.searchParams.set("role", "1");
-      window.location.href = next.toString();
+    el.clearAllPhotosBtn.addEventListener("click", async () => {
+      state.photos = [null, null, null, null, null, null];
+      state.selectedSlot = state.userSlot === "user2" ? 3 : 0;
+      renderAll();
+      if (state.sharedMode) await syncRoomToFirestore();
+      showToast("🗑️ Cleared all 6 slots.");
     });
 
     el.shutterBtn.addEventListener("click", () => triggerShutter(true));
@@ -1180,7 +1303,7 @@
       const idx = state.selectedSlot;
       state.photos[idx] = null;
       renderAll();
-      await syncSessionToFirestore();
+      if (state.sharedMode) await syncRoomToFirestore();
       showToast(`Cleared Frame ${idx + 1}`);
     });
 
@@ -1209,24 +1332,24 @@
     el.retryCameraBtn.addEventListener("click", startCamera);
     el.quickDownloadBtn.addEventListener("click", downloadPhotostripPNG);
 
-    el.captionInput.addEventListener("input", (e) => { state.caption = e.target.value; renderAll(); syncSessionToFirestore(); });
-    el.themeBtns.forEach((btn) => btn.addEventListener("click", () => { state.theme = btn.dataset.theme; renderAll(); syncSessionToFirestore(); }));
+    el.captionInput.addEventListener("input", (e) => { state.caption = e.target.value; renderAll(); syncRoomToFirestore(); });
+    el.themeBtns.forEach((btn) => btn.addEventListener("click", () => { state.theme = btn.dataset.theme; renderAll(); syncRoomToFirestore(); }));
 
     el.stickerChips.forEach((chip) => {
       chip.addEventListener("click", () => {
         state.stamps[state.selectedSlot] = chip.dataset.sticker;
         renderAll();
-        syncSessionToFirestore();
+        syncRoomToFirestore();
       });
     });
 
     el.resetSlotStickerBtn.addEventListener("click", () => {
       state.stamps[state.selectedSlot] = DEFAULT_STAMPS[state.selectedSlot];
       renderAll();
-      syncSessionToFirestore();
+      syncRoomToFirestore();
     });
 
-    el.stampsToggle.addEventListener("change", (e) => { state.showStamps = e.target.checked; renderAll(); syncSessionToFirestore(); });
+    el.stampsToggle.addEventListener("change", (e) => { state.showStamps = e.target.checked; renderAll(); syncRoomToFirestore(); });
     el.fitContainToggle.addEventListener("change", (e) => { state.fitContain = e.target.checked; renderAll(); });
     el.snowToggle.addEventListener("change", (e) => { state.showSnow = e.target.checked; renderAll(); });
 
@@ -1281,7 +1404,11 @@
     }
 
     initDecorations();
-    renderAll();
+    if (state.sharedMode && state.roomId) {
+      activateRoom(state.roomId, isUser2, false);
+    } else {
+      renderAll();
+    }
     startCamera();
   </script>
 </body>
