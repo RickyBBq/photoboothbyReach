@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f291e" />
-  <title>North Pole 6-Photo Booth • Solo 6-Shot & Optional Partner Link</title>
+  <title>North Pole 6-Photo Booth • Per-Photo Locks & Group Strip</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -257,11 +257,13 @@
 
     .slot-pills { display: flex; gap: 6px; flex-wrap: wrap; }
     .slot-pill {
-      width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+      position: relative;
+      width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
       font-size: 0.85rem; font-weight: 700; background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.18); color: var(--text-muted); cursor: pointer;
     }
     .slot-pill.filled { background: #1e6f4c; border-color: #4ad295; color: #fff; }
+    .slot-pill.locked { border-color: var(--gold-400); box-shadow: inset 0 0 0 2px var(--gold-400); }
     .slot-pill.active { background: var(--cranberry-600); border-color: var(--gold-400); color: #fff; box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.25); }
 
     .viewfinder-wrap {
@@ -315,7 +317,7 @@
     }
     .filter-chip.active { background: var(--cranberry-600); border-color: var(--gold-400); color: #fff; }
 
-    .shutter-controls { margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+    .shutter-controls { margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
     .shutter-btn {
       width: 74px; height: 74px; border-radius: 50%; border: 3px solid var(--gold-400);
       background: transparent; padding: 4px; cursor: pointer; transition: transform 0.15s ease;
@@ -327,6 +329,12 @@
       box-shadow: 0 6px 18px rgba(178, 39, 48, 0.55);
     }
     .shutter-core { font-size: 1.55rem; }
+
+    .btn-lock.locked {
+      background: rgba(212, 175, 55, 0.25);
+      border-color: var(--gold-400);
+      color: var(--gold-200);
+    }
 
     .share-box {
       padding: 14px;
@@ -410,9 +418,24 @@
       cursor: pointer; transition: transform 0.15s ease, border-color 0.2s ease;
     }
     .photo-slot.filled { border-style: solid; border-color: rgba(212, 175, 55, 0.75); }
+    .photo-slot.locked-slot { border-style: solid; border-width: 2.5px; border-color: var(--gold-500); }
     .photo-slot.selected-slot { box-shadow: 0 0 0 3px var(--cranberry-500); }
     .photo-slot img { width: 100%; height: 100%; display: block; object-fit: cover; }
     .photostrip.fit-contain .photo-slot img { object-fit: contain; background: rgba(0, 0, 0, 0.16); }
+
+    .slot-lock-btn {
+      position: absolute; top: 5px; left: 5px; z-index: 3;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(8, 24, 17, 0.78); color: #fff;
+      font-size: 0.75rem; line-height: 1; padding: 4px 6px;
+      border-radius: 999px; cursor: pointer;
+    }
+    .slot-lock-btn.is-locked {
+      background: rgba(212, 175, 55, 0.95);
+      color: #1a1302;
+      border-color: #fff;
+      font-weight: 700;
+    }
 
     .slot-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0.65; }
     .slot-placeholder span { font-family: "Playfair Display", serif; font-weight: 700; font-size: 1rem; }
@@ -436,7 +459,7 @@
       .header-inner { flex-direction: column; align-items: flex-start; }
       .header-actions { width: 100%; justify-content: space-between; }
       .card { padding: 15px; border-radius: 16px; }
-      .shutter-controls { gap: 12px; }
+      .shutter-controls { gap: 10px; }
       .shutter-btn { width: 68px; height: 68px; }
       .share-row { flex-direction: column; }
     }
@@ -466,7 +489,7 @@
         <span id="syncStatusPill" class="sync-pill">Solo Local</span>
         <span id="roleBadge" class="role-badge">Solo • All 6 Slots</span>
         <button id="toggleShareModeBtn" class="btn btn-outline-gold btn-sm">👥 2-User Link Mode</button>
-        <button id="clearAllPhotosBtn" class="btn btn-ghost btn-sm">🗑️ Reset Strip</button>
+        <button id="clearAllPhotosBtn" class="btn btn-ghost btn-sm">🗑️ Reset Unlocked</button>
       </div>
     </div>
   </header>
@@ -490,7 +513,7 @@
         </div>
 
         <p id="slotDesc" class="card-desc">
-          Snap all 6 photos right here on this device in order (1 → 6). Want another person to shoot slots 4–6 from their own link? Click <strong>2-User Link Mode</strong> above.
+          Snap all 6 photos right here on this device and tap the 🔓/🔒 icon on any finished photo to lock it so it won't get overwritten or cleared.
         </p>
 
         <div class="viewfinder-wrap">
@@ -535,11 +558,11 @@
           <button id="shutterBtn" class="shutter-btn" aria-label="Take photo with 3 second timer">
             <span class="shutter-ring"><span class="shutter-core">📸</span></span>
           </button>
+          <button id="lockSlotBtn" class="btn btn-ghost btn-lock" disabled>🔓 Lock Slot</button>
           <button id="retakeCurrentBtn" class="btn btn-ghost" disabled>↺ Clear Slot</button>
         </div>
       </div>
 
-      <!-- Optional 2-User Link Panel: hidden until user presses "2-User Link Mode" or opens a ?room= link -->
       <div id="partnerRoomPanel" class="card share-box hidden">
         <span class="eyebrow">OPTIONAL 2-USER SHARED ROOM</span>
         <h3 id="partnerLinkHeading" class="mini-title">Create Room & Share User 2 Link</h3>
@@ -624,16 +647,19 @@
               <div class="photo-slot selected-slot" data-index="0">
                 <img id="img-slot-0" alt="Photo 1" class="hidden" />
                 <div class="slot-placeholder"><span>1</span><small>Slot 1</small></div>
+                <button type="button" class="slot-lock-btn hidden" id="lock-badge-0" data-lock-idx="0" title="Lock or unlock photo 1">🔓</button>
                 <span class="stamp-corner" id="stamp-0">❄️</span>
               </div>
               <div class="photo-slot" data-index="1">
                 <img id="img-slot-1" alt="Photo 2" class="hidden" />
                 <div class="slot-placeholder"><span>2</span><small>Slot 2</small></div>
+                <button type="button" class="slot-lock-btn hidden" id="lock-badge-1" data-lock-idx="1" title="Lock or unlock photo 2">🔓</button>
                 <span class="stamp-corner" id="stamp-1">🎄</span>
               </div>
               <div class="photo-slot" data-index="2">
                 <img id="img-slot-2" alt="Photo 3" class="hidden" />
                 <div class="slot-placeholder"><span>3</span><small>Slot 3</small></div>
+                <button type="button" class="slot-lock-btn hidden" id="lock-badge-2" data-lock-idx="2" title="Lock or unlock photo 3">🔓</button>
                 <span class="stamp-corner" id="stamp-2">✨</span>
               </div>
             </div>
@@ -645,16 +671,19 @@
               <div class="photo-slot" data-index="3">
                 <img id="img-slot-3" alt="Photo 4" class="hidden" />
                 <div class="slot-placeholder"><span>4</span><small>Slot 4</small></div>
+                <button type="button" class="slot-lock-btn hidden" id="lock-badge-3" data-lock-idx="3" title="Lock or unlock photo 4">🔓</button>
                 <span class="stamp-corner" id="stamp-3">🎁</span>
               </div>
               <div class="photo-slot" data-index="4">
                 <img id="img-slot-4" alt="Photo 5" class="hidden" />
                 <div class="slot-placeholder"><span>5</span><small>Slot 5</small></div>
+                <button type="button" class="slot-lock-btn hidden" id="lock-badge-4" data-lock-idx="4" title="Lock or unlock photo 5">🔓</button>
                 <span class="stamp-corner" id="stamp-4">⭐</span>
               </div>
               <div class="photo-slot" data-index="5">
                 <img id="img-slot-5" alt="Photo 6" class="hidden" />
                 <div class="slot-placeholder"><span>6</span><small>Slot 6</small></div>
+                <button type="button" class="slot-lock-btn hidden" id="lock-badge-5" data-lock-idx="5" title="Lock or unlock photo 6">🔓</button>
                 <span class="stamp-corner" id="stamp-5">🔔</span>
               </div>
             </div>
@@ -666,7 +695,7 @@
           </div>
         </div>
 
-        <p class="preview-tip">💡 Tap any slot (1–6) to select it for shooting, uploading, or stamping.</p>
+        <p class="preview-tip">💡 Tap <strong>🔓</strong> on any taken photo to lock it (turns <strong>🔒</strong>) so it won't be replaced or reset.</p>
       </div>
     </aside>
   </main>
@@ -710,6 +739,7 @@
       roomId: hasSharedRoom ? urlRoomId : null,
       userSlot: isUser2 ? "user2" : "user1",
       photos: [null, null, null, null, null, null],
+      lockedSlots: [false, false, false, false, false, false],
       stamps: [...DEFAULT_STAMPS],
       selectedSlot: isUser2 ? 3 : 0,
       caption: "MERRY CHRISTMAS • 2026",
@@ -768,6 +798,7 @@
       filterChips: document.querySelectorAll(".filter-chip"),
       shutterBtn: document.getElementById("shutterBtn"),
       instantSnapBtn: document.getElementById("instantSnapBtn"),
+      lockSlotBtn: document.getElementById("lockSlotBtn"),
       retakeCurrentBtn: document.getElementById("retakeCurrentBtn"),
       captionInput: document.getElementById("captionInput"),
       themeBtns: document.querySelectorAll(".theme-btn"),
@@ -781,6 +812,7 @@
       photostripPreview: document.getElementById("photostripPreview"),
       stripCaptionPreview: document.getElementById("stripCaptionPreview"),
       photoSlots: document.querySelectorAll(".photo-slot"),
+      slotLockBtns: document.querySelectorAll(".slot-lock-btn"),
       exportCanvas: document.getElementById("exportCanvas"),
       toast: document.getElementById("toast")
     };
@@ -862,6 +894,7 @@
             p3: state.photos[3] || "",
             p4: state.photos[4] || "",
             p5: state.photos[5] || "",
+            lockedSlots: state.lockedSlots,
             caption: state.caption,
             theme: state.theme,
             stamps: state.stamps,
@@ -892,6 +925,9 @@
           const incoming = [data.p0, data.p1, data.p2, data.p3, data.p4, data.p5];
           state.photos = incoming.map((val) => (val ? val : null));
 
+          if (Array.isArray(data.lockedSlots) && data.lockedSlots.length === 6) {
+            state.lockedSlots = data.lockedSlots.map((locked, idx) => Boolean(locked && state.photos[idx]));
+          }
           if (Array.isArray(data.stamps) && data.stamps.length === 6) {
             state.stamps = data.stamps;
           }
@@ -912,6 +948,17 @@
           el.syncStatusPill.className = "sync-pill cloud-warn";
         }
       );
+    }
+
+    async function toggleLockForSlot(idx) {
+      if (!state.photos[idx]) {
+        showToast(`Take or upload a photo in Frame ${idx + 1} before locking it.`);
+        return;
+      }
+      state.lockedSlots[idx] = !state.lockedSlots[idx];
+      renderAll();
+      if (state.sharedMode) await syncRoomToFirestore();
+      showToast(state.lockedSlots[idx] ? `🔒 Locked Frame ${idx + 1}` : `🔓 Unlocked Frame ${idx + 1}`);
     }
 
     async function startCamera() {
@@ -945,8 +992,17 @@
       el.cameraFallback.classList.remove("hidden");
     }
 
+    function isSelectedSlotLocked() {
+      if (state.lockedSlots[state.selectedSlot] && state.photos[state.selectedSlot]) {
+        showToast(`🔒 Frame ${state.selectedSlot + 1} is locked! Unlock it first or pick another slot.`);
+        return true;
+      }
+      state.lockedSlots[state.selectedSlot] = false;
+      return false;
+    }
+
     function triggerShutter(withCountdown = true) {
-      if (state.isCountingDown) return;
+      if (state.isCountingDown || isSelectedSlotLocked()) return;
       if (!withCountdown) { captureFrame(); return; }
       state.isCountingDown = true;
       let count = 3;
@@ -967,6 +1023,7 @@
     }
 
     function captureFrame() {
+      if (isSelectedSlotLocked()) return;
       el.flashOverlay.classList.add("flash");
       setTimeout(() => el.flashOverlay.classList.remove("flash"), 80);
 
@@ -1000,7 +1057,7 @@
     }
 
     function handleFileUpload(file) {
-      if (!file) return;
+      if (!file || isSelectedSlotLocked()) return;
       const reader = new FileReader();
       reader.onload = (e) => {
         const img = new Image();
@@ -1037,18 +1094,26 @@
 
     function advanceSlotAfterCapture(justCaptured) {
       if (!state.sharedMode) {
-        // Primary solo flow: cycle through all 6 slots (0..5) on this device
-        const nextEmpty = state.photos.findIndex((p, idx) => idx !== justCaptured && !p);
-        if (nextEmpty !== -1) {
-          state.selectedSlot = nextEmpty;
-        } else {
-          state.selectedSlot = (justCaptured + 1) % 6;
+        const nextUnlockedEmpty = state.photos.findIndex(
+          (p, idx) => idx !== justCaptured && !p && !state.lockedSlots[idx]
+        );
+        if (nextUnlockedEmpty !== -1) {
+          state.selectedSlot = nextUnlockedEmpty;
+          return;
+        }
+        const nextUnlocked = [1, 2, 3, 4, 5, 6]
+          .map((offset) => (justCaptured + offset) % 6)
+          .find((idx) => !state.lockedSlots[idx]);
+        if (nextUnlocked !== undefined) {
+          state.selectedSlot = nextUnlocked;
         }
         return;
       }
 
       const range = state.userSlot === "user2" ? [3, 4, 5] : [0, 1, 2];
-      const nextInRange = range.find((i) => i !== justCaptured && !state.photos[i]);
+      const nextInRange = range.find(
+        (i) => i !== justCaptured && !state.photos[i] && !state.lockedSlots[i]
+      );
       if (nextInRange !== undefined) {
         state.selectedSlot = nextInRange;
       }
@@ -1204,7 +1269,7 @@
         el.roleBadge.textContent = "Solo • All 6 Slots";
         el.roleBadge.className = "role-badge";
         el.slotDesc.innerHTML =
-          "Snap all 6 photos right here on this device in order (1 → 6). Want another person to join from a link? Click <strong>2-User Link Mode</strong>.";
+          "Snap all 6 photos right here on this device and tap the <strong>🔓/🔒</strong> icon on any finished photo to lock it so it won't get overwritten or cleared.";
       } else {
         const isSecondUser = state.userSlot === "user2";
         el.modeSubtitle.textContent = `Room #${state.roomId || ""} • 2-User Shared Mode`;
@@ -1212,17 +1277,26 @@
         el.roleBadge.textContent = isSecondUser ? "User 2 • Photos 4–6" : "User 1 • Photos 1–3";
         el.roleBadge.className = "role-badge shared";
         el.slotDesc.textContent = isSecondUser
-          ? `Connected to Room #${state.roomId}. Take or upload photos into slots 4–6 to sync with User 1.`
+          ? `Connected to Room #${state.roomId}. Take or upload photos into slots 4–6 and lock frames you want to keep.`
           : `Room #${state.roomId} active. Share the User 2 link below so your partner joins this exact room.`;
       }
 
-      el.activeSlotHeading.textContent = `Frame ${state.selectedSlot + 1} of 6`;
+      const hasPhotoInSelected = Boolean(state.photos[state.selectedSlot]);
+      const currentLocked = Boolean(hasPhotoInSelected && state.lockedSlots[state.selectedSlot]);
+
+      el.activeSlotHeading.textContent = `Frame ${state.selectedSlot + 1} of 6${currentLocked ? " • 🔒 Locked" : ""}`;
       el.stickerTargetNum.textContent = String(state.selectedSlot + 1);
-      el.retakeCurrentBtn.disabled = !state.photos[state.selectedSlot];
+      el.retakeCurrentBtn.disabled = currentLocked || !hasPhotoInSelected;
+      el.lockSlotBtn.disabled = !hasPhotoInSelected;
+      el.lockSlotBtn.textContent = currentLocked ? "🔒 Locked" : "🔓 Lock Slot";
+      el.lockSlotBtn.classList.toggle("locked", currentLocked);
 
       el.slotPills.forEach((pill, idx) => {
+        const isFilled = Boolean(state.photos[idx]);
+        const isLocked = Boolean(isFilled && state.lockedSlots[idx]);
         pill.classList.toggle("active", idx === state.selectedSlot);
-        pill.classList.toggle("filled", Boolean(state.photos[idx]));
+        pill.classList.toggle("filled", isFilled);
+        pill.classList.toggle("locked", isLocked);
       });
 
       el.video.style.filter = FILTERS[state.filter] || "none";
@@ -1239,18 +1313,27 @@
         const slot = img.parentElement;
         const placeholder = slot.querySelector(".slot-placeholder");
         const stampEl = document.getElementById(`stamp-${i}`);
+        const lockBtn = document.getElementById(`lock-badge-${i}`);
+        const isFilled = Boolean(state.photos[i]);
+        const isLocked = Boolean(isFilled && state.lockedSlots[i]);
 
-        slot.classList.toggle("filled", Boolean(state.photos[i]));
+        slot.classList.toggle("filled", isFilled);
+        slot.classList.toggle("locked-slot", isLocked);
         slot.classList.toggle("selected-slot", state.selectedSlot === i);
         stampEl.textContent = state.stamps[i];
 
-        if (state.photos[i]) {
+        if (isFilled) {
           img.src = state.photos[i];
           img.classList.remove("hidden");
           placeholder.classList.add("hidden");
+          lockBtn.classList.remove("hidden");
+          lockBtn.textContent = isLocked ? "🔒" : "🔓";
+          lockBtn.classList.toggle("is-locked", isLocked);
         } else {
+          state.lockedSlots[i] = false;
           img.classList.add("hidden");
           placeholder.classList.remove("hidden");
+          lockBtn.classList.add("hidden");
         }
       }
 
@@ -1289,19 +1372,34 @@
       }
     });
 
+    el.lockSlotBtn.addEventListener("click", () => {
+      toggleLockForSlot(state.selectedSlot);
+    });
+
+    el.slotLockBtns.forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const idx = Number(btn.dataset.lockIdx);
+        toggleLockForSlot(idx);
+      });
+    });
+
     el.clearAllPhotosBtn.addEventListener("click", async () => {
-      state.photos = [null, null, null, null, null, null];
-      state.selectedSlot = state.userSlot === "user2" ? 3 : 0;
+      state.photos = state.photos.map((photo, idx) => (state.lockedSlots[idx] ? photo : null));
+      const nextUnlocked = state.photos.findIndex((_, idx) => !state.lockedSlots[idx]);
+      if (nextUnlocked !== -1) state.selectedSlot = nextUnlocked;
       renderAll();
       if (state.sharedMode) await syncRoomToFirestore();
-      showToast("🗑️ Cleared all 6 slots.");
+      showToast("🗑️ Cleared unlocked frames (locked frames kept safe).");
     });
 
     el.shutterBtn.addEventListener("click", () => triggerShutter(true));
     el.instantSnapBtn.addEventListener("click", () => triggerShutter(false));
     el.retakeCurrentBtn.addEventListener("click", async () => {
+      if (isSelectedSlotLocked()) return;
       const idx = state.selectedSlot;
       state.photos[idx] = null;
+      state.lockedSlots[idx] = false;
       renderAll();
       if (state.sharedMode) await syncRoomToFirestore();
       showToast(`Cleared Frame ${idx + 1}`);
