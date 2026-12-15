@@ -232,7 +232,7 @@
       z-index: 10;
       max-width: 1220px;
       margin: 0 auto;
-      padding: 20px 16px 40px;
+      padding: 20px 16px 28px;
       display: grid;
       grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.85fr);
       gap: 24px;
@@ -461,8 +461,28 @@
     .strip-date { font-size: 0.66rem; letter-spacing: 0.12em; opacity: 0.72; margin-top: 3px; }
     .preview-tip { text-align: center; font-size: 0.78rem; color: var(--text-muted); margin: 10px 0 0; }
 
+    .end-instagram-bar {
+      position: relative;
+      z-index: 10;
+      max-width: 1220px;
+      margin: 8px auto 36px;
+      padding: 0 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-instagram {
+      background: linear-gradient(135deg, #f58529 0%, #dd2a7b 52%, #8134af 100%);
+      color: #fff;
+      font-weight: 700;
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 10px 26px rgba(221, 42, 123, 0.35);
+    }
+
     @media (max-width: 900px) {
-      .studio-shell { grid-template-columns: 1fr; padding: 14px 12px 32px; gap: 18px; }
+      .studio-shell { grid-template-columns: 1fr; padding: 14px 12px 24px; gap: 18px; }
       .preview-sticky { position: static; }
       .photostrip { max-width: 440px; margin: 0 auto; }
     }
@@ -660,8 +680,8 @@
           </div>
 
           <div class="strip-footer">
-            <div id="stripCaptionPreview" class="strip-caption">MERRY CHRISTMAS • by REACH</div>
-            <div id="stripMetaDate" class="strip-date">BY-REACH • 2×3 STUDIO</div>
+            <div id="stripCaptionPreview" class="strip-caption">MERRY CHRISTMAS • 2026</div>
+            <div id="stripMetaDate" class="strip-date">REACH ARTS • 2×3 STUDIO</div>
           </div>
         </div>
 
@@ -670,11 +690,20 @@
     </aside>
   </main>
 
+  <footer class="end-instagram-bar">
+    <a id="instagramLinkBtn" class="btn btn-instagram" href="https://www.instagram.com/still_reachin2you/" target="_blank" rel="noopener noreferrer">
+      📸 Instagram
+    </a>
+  </footer>
+
   <canvas id="exportCanvas" width="1080" height="1460" hidden></canvas>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    // Set this to the exact Instagram profile, post, or reel link you want the button to open:
+    const INSTAGRAM_TARGET_URL = "https://www.instagram.com/your_target_handle/";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDwGIHFHn2UV0BhzaUtPKGg6YTfhgaVUYQ",
@@ -720,7 +749,7 @@
       lockedSlots: Array(MAX_SLOTS).fill(false),
       stamps: [...DEFAULT_STAMPS],
       selectedSlot: isUser2 ? 3 : 0,
-      caption: "MERRY CHRISTMAS • 2026",
+      caption: "MERRY CHRISTMAS • BY REACH",
       theme: "cream",
       showStamps: true,
       fitContain: false,
@@ -794,9 +823,14 @@
       stringLightsBar: document.getElementById("stringLightsBar"),
       photostripPreview: document.getElementById("photostripPreview"),
       stripCaptionPreview: document.getElementById("stripCaptionPreview"),
+      instagramLinkBtn: document.getElementById("instagramLinkBtn"),
       exportCanvas: document.getElementById("exportCanvas"),
       toast: document.getElementById("toast")
     };
+
+    if (el.instagramLinkBtn) {
+      el.instagramLinkBtn.href = INSTAGRAM_TARGET_URL;
+    }
 
     function getActiveSlotCount() {
       return (GRID_CONFIGS[state.gridMode] || GRID_CONFIGS["2x3"]).count;
@@ -1574,8 +1608,6 @@
       renderAll();
     }
     startCamera();
-    <p>THE AUTHOR, DM ME <strong>bold</strong>
-    const INSTAGRAM_TARGET_URL = "[https://www.instagram.com/still_reachin2you/](https://www.instagram.com/still_reachin2you/)";
   </script>
 </body>
 </html>
