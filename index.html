@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f291e" />
-  <title>North Pole 6-Photo Booth • Per-Photo Locks & Group Strip</title>
+  <title>North Pole Photo Booth • Adjustable Grid & Per-Photo Locks</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -258,8 +258,8 @@
     .slot-pills { display: flex; gap: 6px; flex-wrap: wrap; }
     .slot-pill {
       position: relative;
-      width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
-      font-size: 0.85rem; font-weight: 700; background: rgba(255, 255, 255, 0.08);
+      width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 0.82rem; font-weight: 700; background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.18); color: var(--text-muted); cursor: pointer;
     }
     .slot-pill.filled { background: #1e6f4c; border-color: #4ad295; color: #fff; }
@@ -356,6 +356,15 @@
     .field-label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px; }
     #captionInput { width: 100%; }
 
+    .grid-size-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-size-btn {
+      padding: 9px 10px; border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.05);
+      color: var(--text-light); font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      text-align: center;
+    }
+    .grid-size-btn.active { border-color: var(--gold-400); background: rgba(212, 175, 55, 0.18); color: var(--gold-200); }
+
     .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .theme-btn {
       display: flex; align-items: center; gap: 8px; padding: 9px 11px; border-radius: 10px;
@@ -396,7 +405,7 @@
       background: repeating-linear-gradient(-45deg, #9e1f26, #9e1f26 14px, #fcf8f2 14px, #fcf8f2 28px);
       color: #1c2b22;
     }
-    .photostrip.theme-peppermint .strip-columns,
+    .photostrip.theme-peppermint .strip-grid-wrap,
     .photostrip.theme-peppermint .strip-footer,
     .photostrip.theme-peppermint .strip-top-ornament {
       background: rgba(253, 251, 247, 0.96); border-radius: 10px; padding: 8px;
@@ -404,13 +413,16 @@
     .photostrip.theme-midnight { background: radial-gradient(circle at top, #1b2c4e, #0c1426); color: #f4e8c1; }
 
     .strip-top-ornament { text-align: center; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.14em; opacity: 0.8; margin-bottom: 10px; }
-    .strip-columns { display: grid; grid-template-columns: 1fr 12px 1fr; gap: 6px; align-items: stretch; }
-    .strip-perforation {
-      background-image: radial-gradient(circle, rgba(128, 128, 128, 0.45) 2px, transparent 2.5px);
-      background-size: 12px 14px; background-position: center;
+
+    .strip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
     }
-    .col-header { text-align: center; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; margin-bottom: 6px; opacity: 0.78; }
-    .strip-col { display: flex; flex-direction: column; gap: 8px; }
+    .photostrip.grid-3x3 .strip-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
 
     .photo-slot {
       position: relative; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden;
@@ -424,10 +436,10 @@
     .photostrip.fit-contain .photo-slot img { object-fit: contain; background: rgba(0, 0, 0, 0.16); }
 
     .slot-lock-btn {
-      position: absolute; top: 5px; left: 5px; z-index: 3;
+      position: absolute; top: 4px; left: 4px; z-index: 3;
       border: 1px solid rgba(255, 255, 255, 0.25);
       background: rgba(8, 24, 17, 0.78); color: #fff;
-      font-size: 0.75rem; line-height: 1; padding: 4px 6px;
+      font-size: 0.7rem; line-height: 1; padding: 3px 5px;
       border-radius: 999px; cursor: pointer;
     }
     .slot-lock-btn.is-locked {
@@ -438,10 +450,10 @@
     }
 
     .slot-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0.65; }
-    .slot-placeholder span { font-family: "Playfair Display", serif; font-weight: 700; font-size: 1rem; }
-    .slot-placeholder small { font-size: 0.66rem; }
+    .slot-placeholder span { font-family: "Playfair Display", serif; font-weight: 700; font-size: 0.95rem; }
+    .slot-placeholder small { font-size: 0.62rem; }
 
-    .stamp-corner { position: absolute; bottom: 4px; right: 6px; font-size: 0.9rem; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55)); pointer-events: none; }
+    .stamp-corner { position: absolute; bottom: 4px; right: 5px; font-size: 0.85rem; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55)); pointer-events: none; }
     .photostrip.no-stamps .stamp-corner { display: none; }
 
     .strip-footer { margin-top: 12px; text-align: center; }
@@ -480,14 +492,14 @@
       <div class="brand">
         <span class="brand-crest">🎄</span>
         <div>
-          <h1 class="brand-title">North Pole 6-Photo Booth</h1>
-          <p id="modeSubtitle" class="brand-subtitle">Solo 6-Photo Mode • Shoot All 6 Here</p>
+          <h1 class="brand-title">North Pole Photo Booth</h1>
+          <p id="modeSubtitle" class="brand-subtitle">Solo 2×3 Grid (6 Photos) • Shoot All Here</p>
         </div>
       </div>
 
       <div class="header-actions">
         <span id="syncStatusPill" class="sync-pill">Solo Local</span>
-        <span id="roleBadge" class="role-badge">Solo • All 6 Slots</span>
+        <span id="roleBadge" class="role-badge">Solo • 6 Slots</span>
         <button id="toggleShareModeBtn" class="btn btn-outline-gold btn-sm">👥 2-User Link Mode</button>
         <button id="clearAllPhotosBtn" class="btn btn-ghost btn-sm">🗑️ Reset Unlocked</button>
       </div>
@@ -499,21 +511,14 @@
       <div class="card booth-card">
         <div class="card-header">
           <div>
-            <span id="modeEyebrow" class="eyebrow">PRIMARY MODE • ALL 6 ON THIS DEVICE</span>
+            <span id="modeEyebrow" class="eyebrow">PRIMARY MODE • ALL FRAMES ON THIS DEVICE</span>
             <h2 id="activeSlotHeading" class="card-title">Frame 1 of 6</h2>
           </div>
-          <div class="slot-pills" id="slotPills">
-            <span class="slot-pill active" data-slot="0">1</span>
-            <span class="slot-pill" data-slot="1">2</span>
-            <span class="slot-pill" data-slot="2">3</span>
-            <span class="slot-pill" data-slot="3">4</span>
-            <span class="slot-pill" data-slot="4">5</span>
-            <span class="slot-pill" data-slot="5">6</span>
-          </div>
+          <div class="slot-pills" id="slotPills"></div>
         </div>
 
         <p id="slotDesc" class="card-desc">
-          Snap all 6 photos right here on this device and tap the 🔓/🔒 icon on any finished photo to lock it so it won't get overwritten or cleared.
+          Switch between <strong>2×2</strong>, <strong>2×3</strong>, or <strong>3×3</strong> grids below, snap your group photos, and tap <strong>🔓/🔒</strong> on any finished frame to lock it.
         </p>
 
         <div class="viewfinder-wrap">
@@ -582,7 +587,16 @@
       </div>
 
       <div class="card customize-card">
-        <h3 class="mini-title">🎨 Strip Style & Extras</h3>
+        <h3 class="mini-title">🎨 Strip Layout & Style</h3>
+
+        <div class="form-row">
+          <span class="field-label">Grid Layout</span>
+          <div class="grid-size-row" id="gridSizeRow">
+            <button type="button" class="grid-size-btn" data-grid="2x2">2×2 (4)</button>
+            <button type="button" class="grid-size-btn active" data-grid="2x3">2×3 (6)</button>
+            <button type="button" class="grid-size-btn" data-grid="3x3">3×3 (9)</button>
+          </div>
+        </div>
 
         <div class="form-row">
           <label for="captionInput" class="field-label">Holiday Caption</label>
@@ -634,64 +648,20 @@
     <aside class="preview-panel">
       <div class="preview-sticky">
         <div class="preview-header">
-          <span class="preview-label">🎞️ 6-PHOTO STRIP</span>
+          <span id="previewGridLabel" class="preview-label">🎞️ 2×3 PHOTO STRIP (6)</span>
           <button id="quickDownloadBtn" class="btn btn-gold btn-sm">⬇️ Download PNG</button>
         </div>
 
-        <div id="photostripPreview" class="photostrip theme-cream" data-theme="cream">
-          <div class="strip-top-ornament">✦ NORTH POLE FILM CO. • 6-SHOT EDITION ✦</div>
+        <div id="photostripPreview" class="photostrip theme-cream grid-2x3" data-theme="cream">
+          <div id="stripTopOrnament" class="strip-top-ornament">✦ NORTH POLE FILM CO. • 2×3 EDITION ✦</div>
 
-          <div class="strip-columns">
-            <div class="strip-col">
-              <div class="col-header">FRAMES 1–3</div>
-              <div class="photo-slot selected-slot" data-index="0">
-                <img id="img-slot-0" alt="Photo 1" class="hidden" />
-                <div class="slot-placeholder"><span>1</span><small>Slot 1</small></div>
-                <button type="button" class="slot-lock-btn hidden" id="lock-badge-0" data-lock-idx="0" title="Lock or unlock photo 1">🔓</button>
-                <span class="stamp-corner" id="stamp-0">❄️</span>
-              </div>
-              <div class="photo-slot" data-index="1">
-                <img id="img-slot-1" alt="Photo 2" class="hidden" />
-                <div class="slot-placeholder"><span>2</span><small>Slot 2</small></div>
-                <button type="button" class="slot-lock-btn hidden" id="lock-badge-1" data-lock-idx="1" title="Lock or unlock photo 2">🔓</button>
-                <span class="stamp-corner" id="stamp-1">🎄</span>
-              </div>
-              <div class="photo-slot" data-index="2">
-                <img id="img-slot-2" alt="Photo 3" class="hidden" />
-                <div class="slot-placeholder"><span>3</span><small>Slot 3</small></div>
-                <button type="button" class="slot-lock-btn hidden" id="lock-badge-2" data-lock-idx="2" title="Lock or unlock photo 3">🔓</button>
-                <span class="stamp-corner" id="stamp-2">✨</span>
-              </div>
-            </div>
-
-            <div class="strip-perforation" aria-hidden="true"></div>
-
-            <div class="strip-col">
-              <div class="col-header">FRAMES 4–6</div>
-              <div class="photo-slot" data-index="3">
-                <img id="img-slot-3" alt="Photo 4" class="hidden" />
-                <div class="slot-placeholder"><span>4</span><small>Slot 4</small></div>
-                <button type="button" class="slot-lock-btn hidden" id="lock-badge-3" data-lock-idx="3" title="Lock or unlock photo 4">🔓</button>
-                <span class="stamp-corner" id="stamp-3">🎁</span>
-              </div>
-              <div class="photo-slot" data-index="4">
-                <img id="img-slot-4" alt="Photo 5" class="hidden" />
-                <div class="slot-placeholder"><span>5</span><small>Slot 5</small></div>
-                <button type="button" class="slot-lock-btn hidden" id="lock-badge-4" data-lock-idx="4" title="Lock or unlock photo 5">🔓</button>
-                <span class="stamp-corner" id="stamp-4">⭐</span>
-              </div>
-              <div class="photo-slot" data-index="5">
-                <img id="img-slot-5" alt="Photo 6" class="hidden" />
-                <div class="slot-placeholder"><span>6</span><small>Slot 6</small></div>
-                <button type="button" class="slot-lock-btn hidden" id="lock-badge-5" data-lock-idx="5" title="Lock or unlock photo 6">🔓</button>
-                <span class="stamp-corner" id="stamp-5">🔔</span>
-              </div>
-            </div>
+          <div class="strip-grid-wrap">
+            <div id="stripGrid" class="strip-grid"></div>
           </div>
 
           <div class="strip-footer">
             <div id="stripCaptionPreview" class="strip-caption">MERRY CHRISTMAS • 2026</div>
-            <div class="strip-date">BY-REACH • 6-PHOTO STUDIO</div>
+            <div id="stripMetaDate" class="strip-date">BY-REACH • 2×3 STUDIO</div>
           </div>
         </div>
 
@@ -719,7 +689,14 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const DEFAULT_STAMPS = ["❄️", "🎄", "✨", "🎁", "⭐", "🔔"];
+    const MAX_SLOTS = 9;
+    const DEFAULT_STAMPS = ["❄️", "🎄", "✨", "🎁", "⭐", "🔔", "🦌", "🍪", "🎅"];
+
+    const GRID_CONFIGS = {
+      "2x2": { cols: 2, rows: 2, count: 4, label: "2×2" },
+      "2x3": { cols: 2, rows: 3, count: 6, label: "2×3" },
+      "3x3": { cols: 3, rows: 3, count: 9, label: "3×3" }
+    };
 
     function createUniqueRoomId() {
       if (window.crypto && typeof window.crypto.randomUUID === "function") {
@@ -738,8 +715,9 @@
       sharedMode: hasSharedRoom,
       roomId: hasSharedRoom ? urlRoomId : null,
       userSlot: isUser2 ? "user2" : "user1",
-      photos: [null, null, null, null, null, null],
-      lockedSlots: [false, false, false, false, false, false],
+      gridMode: "2x3",
+      photos: Array(MAX_SLOTS).fill(null),
+      lockedSlots: Array(MAX_SLOTS).fill(false),
       stamps: [...DEFAULT_STAMPS],
       selectedSlot: isUser2 ? 3 : 0,
       caption: "MERRY CHRISTMAS • 2026",
@@ -782,7 +760,12 @@
       activeSlotHeading: document.getElementById("activeSlotHeading"),
       stickerTargetNum: document.getElementById("stickerTargetNum"),
       quickDownloadBtn: document.getElementById("quickDownloadBtn"),
-      slotPills: document.querySelectorAll(".slot-pill"),
+      previewGridLabel: document.getElementById("previewGridLabel"),
+      stripTopOrnament: document.getElementById("stripTopOrnament"),
+      stripMetaDate: document.getElementById("stripMetaDate"),
+      slotPills: document.getElementById("slotPills"),
+      stripGrid: document.getElementById("stripGrid"),
+      gridSizeBtns: document.querySelectorAll(".grid-size-btn"),
       video: document.getElementById("cameraVideo"),
       gridGuide: document.getElementById("gridGuide"),
       gridToggleBtn: document.getElementById("gridToggleBtn"),
@@ -811,11 +794,66 @@
       stringLightsBar: document.getElementById("stringLightsBar"),
       photostripPreview: document.getElementById("photostripPreview"),
       stripCaptionPreview: document.getElementById("stripCaptionPreview"),
-      photoSlots: document.querySelectorAll(".photo-slot"),
-      slotLockBtns: document.querySelectorAll(".slot-lock-btn"),
       exportCanvas: document.getElementById("exportCanvas"),
       toast: document.getElementById("toast")
     };
+
+    function getActiveSlotCount() {
+      return (GRID_CONFIGS[state.gridMode] || GRID_CONFIGS["2x3"]).count;
+    }
+
+    function buildDynamicSlots() {
+      const count = getActiveSlotCount();
+      el.slotPills.innerHTML = "";
+      el.stripGrid.innerHTML = "";
+
+      for (let i = 0; i < count; i++) {
+        const pill = document.createElement("span");
+        pill.className = "slot-pill";
+        pill.dataset.slot = String(i);
+        pill.textContent = String(i + 1);
+        pill.addEventListener("click", () => {
+          state.selectedSlot = i;
+          renderAll();
+        });
+        el.slotPills.appendChild(pill);
+
+        const slot = document.createElement("div");
+        slot.className = "photo-slot";
+        slot.dataset.index = String(i);
+        slot.innerHTML = `
+          <img id="img-slot-${i}" alt="Photo ${i + 1}" class="hidden" />
+          <div class="slot-placeholder"><span>${i + 1}</span><small>Slot ${i + 1}</small></div>
+          <button type="button" class="slot-lock-btn hidden" id="lock-badge-${i}" data-lock-idx="${i}" title="Lock or unlock photo ${i + 1}">🔓</button>
+          <span class="stamp-corner" id="stamp-${i}">${state.stamps[i] || "❄️"}</span>
+        `;
+        slot.addEventListener("click", () => {
+          state.selectedSlot = i;
+          renderAll();
+        });
+        const lockBtn = slot.querySelector(".slot-lock-btn");
+        lockBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleLockForSlot(i);
+        });
+        el.stripGrid.appendChild(slot);
+      }
+    }
+
+    function setGridMode(mode) {
+      if (!GRID_CONFIGS[mode]) return;
+      state.gridMode = mode;
+      const count = getActiveSlotCount();
+      if (state.selectedSlot >= count) {
+        state.selectedSlot = 0;
+      }
+      buildDynamicSlots();
+      renderAll();
+      if (state.sharedMode) {
+        syncRoomToFirestore();
+      }
+      showToast(`📐 Switched to ${GRID_CONFIGS[mode].label} grid (${count} photos)`);
+    }
 
     function getPartnerLinkForRoom(roomCode) {
       const url = new URL(window.location.href);
@@ -860,7 +898,7 @@
       state.sharedMode = true;
       state.roomId = cleanCode;
       state.userSlot = asUser2 ? "user2" : "user1";
-      state.selectedSlot = asUser2 ? 3 : 0;
+      state.selectedSlot = asUser2 ? Math.min(3, getActiveSlotCount() - 1) : 0;
 
       const nextUrl = new URL(window.location.href);
       nextUrl.searchParams.delete("session");
@@ -884,16 +922,16 @@
       if (!state.sharedMode || !state.roomId) return;
       try {
         el.syncStatusPill.textContent = "☁️ Syncing...";
+        const photoPayload = {};
+        for (let i = 0; i < MAX_SLOTS; i++) {
+          photoPayload[`p${i}`] = state.photos[i] || "";
+        }
         await setDoc(
           doc(db, "sessions", state.roomId),
           {
             roomId: state.roomId,
-            p0: state.photos[0] || "",
-            p1: state.photos[1] || "",
-            p2: state.photos[2] || "",
-            p3: state.photos[3] || "",
-            p4: state.photos[4] || "",
-            p5: state.photos[5] || "",
+            gridMode: state.gridMode,
+            ...photoPayload,
             lockedSlots: state.lockedSlots,
             caption: state.caption,
             theme: state.theme,
@@ -922,13 +960,18 @@
           if (!docSnap.exists()) return;
 
           const data = docSnap.data();
-          const incoming = [data.p0, data.p1, data.p2, data.p3, data.p4, data.p5];
-          state.photos = incoming.map((val) => (val ? val : null));
+          if (typeof data.gridMode === "string" && GRID_CONFIGS[data.gridMode] && data.gridMode !== state.gridMode) {
+            state.gridMode = data.gridMode;
+            buildDynamicSlots();
+          }
 
-          if (Array.isArray(data.lockedSlots) && data.lockedSlots.length === 6) {
+          const incoming = Array.from({ length: MAX_SLOTS }, (_, i) => data[`p${i}`] || null);
+          state.photos = incoming;
+
+          if (Array.isArray(data.lockedSlots) && data.lockedSlots.length === MAX_SLOTS) {
             state.lockedSlots = data.lockedSlots.map((locked, idx) => Boolean(locked && state.photos[idx]));
           }
-          if (Array.isArray(data.stamps) && data.stamps.length === 6) {
+          if (Array.isArray(data.stamps) && data.stamps.length === MAX_SLOTS) {
             state.stamps = data.stamps;
           }
           if (typeof data.caption === "string" && document.activeElement !== el.captionInput) {
@@ -1093,24 +1136,29 @@
     }
 
     function advanceSlotAfterCapture(justCaptured) {
+      const count = getActiveSlotCount();
       if (!state.sharedMode) {
-        const nextUnlockedEmpty = state.photos.findIndex(
-          (p, idx) => idx !== justCaptured && !p && !state.lockedSlots[idx]
-        );
-        if (nextUnlockedEmpty !== -1) {
-          state.selectedSlot = nextUnlockedEmpty;
-          return;
+        for (let offset = 1; offset <= count; offset++) {
+          const idx = (justCaptured + offset) % count;
+          if (!state.photos[idx] && !state.lockedSlots[idx]) {
+            state.selectedSlot = idx;
+            return;
+          }
         }
-        const nextUnlocked = [1, 2, 3, 4, 5, 6]
-          .map((offset) => (justCaptured + offset) % 6)
-          .find((idx) => !state.lockedSlots[idx]);
-        if (nextUnlocked !== undefined) {
-          state.selectedSlot = nextUnlocked;
+        for (let offset = 1; offset <= count; offset++) {
+          const idx = (justCaptured + offset) % count;
+          if (!state.lockedSlots[idx]) {
+            state.selectedSlot = idx;
+            return;
+          }
         }
         return;
       }
 
-      const range = state.userSlot === "user2" ? [3, 4, 5] : [0, 1, 2];
+      const half = Math.ceil(count / 2);
+      const range = state.userSlot === "user2"
+        ? Array.from({ length: count - half }, (_, k) => half + k)
+        : Array.from({ length: half }, (_, k) => k);
       const nextInRange = range.find(
         (i) => i !== justCaptured && !state.photos[i] && !state.lockedSlots[i]
       );
@@ -1120,6 +1168,7 @@
     }
 
     async function renderHighResStripCanvas() {
+      const cfg = GRID_CONFIGS[state.gridMode] || GRID_CONFIGS["2x3"];
       const canvas = el.exportCanvas;
       const ctx = canvas.getContext("2d");
       const W = 1080, H = 1460;
@@ -1155,29 +1204,40 @@
       const accentText = isDark ? "#e8c966" : "#8b1e24";
 
       ctx.fillStyle = accentText; ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("✦ NORTH POLE FILM CO. • 6-SHOT EDITION ✦", W / 2, 82);
+      ctx.fillText(`✦ NORTH POLE FILM CO. • ${cfg.label} EDITION ✦`, W / 2, 82);
 
-      ctx.fillStyle = primaryText; ctx.font = "700 20px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText(state.sharedMode ? "USER 1 (1–3)" : "FRAMES 1–3", 295, 130);
-      ctx.fillText(state.sharedMode ? "USER 2 (4–6)" : "FRAMES 4–6", 785, 130);
+      const gridAreaTop = 120;
+      const gridAreaHeight = 1135;
+      const padX = 72;
+      const gapX = cfg.cols === 3 ? 22 : 34;
+      const gapY = cfg.rows === 3 ? 22 : 30;
+      const slotW = (W - padX * 2 - gapX * (cfg.cols - 1)) / cfg.cols;
+      const slotH = (gridAreaHeight - gapY * (cfg.rows - 1)) / cfg.rows;
 
-      ctx.fillStyle = isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.22)";
-      for (let y = 140; y <= 1245; y += 26) {
-        ctx.beginPath(); ctx.arc(W / 2, y, 4, 0, Math.PI * 2); ctx.fill();
-      }
-
-      for (let i = 0; i < 3; i++) {
-        const y = 152 + i * 360;
-        await drawPhotoSlotOnCanvas(ctx, state.photos[i], 75, y, 440, 330, `${i + 1}`, isDark, state.showStamps ? state.stamps[i] : "");
-        await drawPhotoSlotOnCanvas(ctx, state.photos[i + 3], 565, y, 440, 330, `${i + 4}`, isDark, state.showStamps ? state.stamps[i + 3] : "");
+      for (let idx = 0; idx < cfg.count; idx++) {
+        const r = Math.floor(idx / cfg.cols);
+        const c = idx % cfg.cols;
+        const x = padX + c * (slotW + gapX);
+        const y = gridAreaTop + r * (slotH + gapY);
+        await drawPhotoSlotOnCanvas(
+          ctx,
+          state.photos[idx],
+          x,
+          y,
+          slotW,
+          slotH,
+          `${idx + 1}`,
+          isDark,
+          state.showStamps ? state.stamps[idx] : ""
+        );
       }
 
       ctx.fillStyle = primaryText; ctx.font = "900 40px 'Cinzel Decorative', Georgia, serif";
       ctx.fillText((state.caption || "MERRY CHRISTMAS • 2026").toUpperCase(), W / 2, 1335);
 
       ctx.fillStyle = accentText; ctx.font = "600 20px 'Plus Jakarta Sans', sans-serif";
-      const tag = state.sharedMode && state.roomId ? `ROOM #${state.roomId}` : "SOLO 6-SHOT";
-      ctx.fillText(`${tag} • DEC 2026`, W / 2, 1382);
+      const tag = state.sharedMode && state.roomId ? `ROOM #${state.roomId}` : "SOLO";
+      ctx.fillText(`${tag} • ${cfg.label} • DEC 2026`, W / 2, 1382);
       return canvas;
     }
 
@@ -1201,9 +1261,9 @@
               ctx.drawImage(img, x, y, w, h);
             }
             if (stamp) {
-              ctx.font = "34px serif";
+              ctx.font = "32px serif";
               ctx.textAlign = "right";
-              ctx.fillText(stamp, x + w - 16, y + h - 16);
+              ctx.fillText(stamp, x + w - 14, y + h - 14);
             }
             ctx.restore();
             ctx.strokeStyle = "#d4af37";
@@ -1246,58 +1306,63 @@
     }
 
     async function downloadPhotostripPNG() {
-      showToast("🎞️ Rendering 6-photo strip PNG...");
+      const cfg = GRID_CONFIGS[state.gridMode] || GRID_CONFIGS["2x3"];
+      showToast(`🎞️ Rendering ${cfg.label} photo strip PNG...`);
       const canvas = await renderHighResStripCanvas();
       canvas.toBlob((blob) => {
         if (!blob) return;
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = `north-pole-strip-${state.roomId || "solo"}.png`;
+        link.download = `north-pole-${state.gridMode}-${state.roomId || "solo"}.png`;
         document.body.appendChild(link);
         link.click();
         link.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
-        showToast("✅ Downloaded 6-Photo Strip!");
+        showToast(`✅ Downloaded ${cfg.label} Photo Strip!`);
       }, "image/png");
     }
 
     function renderAll() {
+      const cfg = GRID_CONFIGS[state.gridMode] || GRID_CONFIGS["2x3"];
+      const count = cfg.count;
+      if (state.selectedSlot >= count) state.selectedSlot = 0;
+
+      el.gridSizeBtns.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.grid === state.gridMode);
+      });
+
+      el.previewGridLabel.textContent = `🎞️ ${cfg.label} PHOTO STRIP (${count})`;
+      el.stripTopOrnament.textContent = `✦ NORTH POLE FILM CO. • ${cfg.label} EDITION ✦`;
+      el.stripMetaDate.textContent = `DEC 2026 • ${cfg.label} STUDIO`;
+
       if (!state.sharedMode) {
-        el.modeSubtitle.textContent = "Solo 6-Photo Mode • Shoot All 6 Here";
-        el.modeEyebrow.textContent = "PRIMARY MODE • ALL 6 ON THIS DEVICE";
-        el.roleBadge.textContent = "Solo • All 6 Slots";
+        el.modeSubtitle.textContent = `Solo ${cfg.label} Grid (${count} Photos) • Shoot All Here`;
+        el.modeEyebrow.textContent = `PRIMARY MODE • ${cfg.label} ON THIS DEVICE`;
+        el.roleBadge.textContent = `Solo • ${count} Slots`;
         el.roleBadge.className = "role-badge";
         el.slotDesc.innerHTML =
-          "Snap all 6 photos right here on this device and tap the <strong>🔓/🔒</strong> icon on any finished photo to lock it so it won't get overwritten or cleared.";
+          `Using <strong>${cfg.label} (${count} frames)</strong>. Snap photos here and tap <strong>🔓/🔒</strong> on any finished frame to lock it against overwrites or reset.`;
       } else {
         const isSecondUser = state.userSlot === "user2";
-        el.modeSubtitle.textContent = `Room #${state.roomId || ""} • 2-User Shared Mode`;
-        el.modeEyebrow.textContent = isSecondUser ? "2-USER MODE • USER 2 (SLOTS 4–6)" : "2-USER MODE • USER 1 (SLOTS 1–3)";
-        el.roleBadge.textContent = isSecondUser ? "User 2 • Photos 4–6" : "User 1 • Photos 1–3";
+        el.modeSubtitle.textContent = `Room #${state.roomId || ""} • ${cfg.label} Shared Mode`;
+        el.modeEyebrow.textContent = isSecondUser ? `2-USER MODE • USER 2 (${cfg.label})` : `2-USER MODE • USER 1 (${cfg.label})`;
+        el.roleBadge.textContent = isSecondUser ? `User 2 • ${cfg.label}` : `User 1 • ${cfg.label}`;
         el.roleBadge.className = "role-badge shared";
         el.slotDesc.textContent = isSecondUser
-          ? `Connected to Room #${state.roomId}. Take or upload photos into slots 4–6 and lock frames you want to keep.`
-          : `Room #${state.roomId} active. Share the User 2 link below so your partner joins this exact room.`;
+          ? `Connected to Room #${state.roomId} (${cfg.label}). Take or upload photos and lock frames you want to keep.`
+          : `Room #${state.roomId} active (${cfg.label}). Share the User 2 link below so your partner joins this exact room.`;
       }
 
       const hasPhotoInSelected = Boolean(state.photos[state.selectedSlot]);
       const currentLocked = Boolean(hasPhotoInSelected && state.lockedSlots[state.selectedSlot]);
 
-      el.activeSlotHeading.textContent = `Frame ${state.selectedSlot + 1} of 6${currentLocked ? " • 🔒 Locked" : ""}`;
+      el.activeSlotHeading.textContent = `Frame ${state.selectedSlot + 1} of ${count}${currentLocked ? " • 🔒 Locked" : ""}`;
       el.stickerTargetNum.textContent = String(state.selectedSlot + 1);
       el.retakeCurrentBtn.disabled = currentLocked || !hasPhotoInSelected;
       el.lockSlotBtn.disabled = !hasPhotoInSelected;
       el.lockSlotBtn.textContent = currentLocked ? "🔒 Locked" : "🔓 Lock Slot";
       el.lockSlotBtn.classList.toggle("locked", currentLocked);
-
-      el.slotPills.forEach((pill, idx) => {
-        const isFilled = Boolean(state.photos[idx]);
-        const isLocked = Boolean(isFilled && state.lockedSlots[idx]);
-        pill.classList.toggle("active", idx === state.selectedSlot);
-        pill.classList.toggle("filled", isFilled);
-        pill.classList.toggle("locked", isLocked);
-      });
 
       el.video.style.filter = FILTERS[state.filter] || "none";
       el.video.classList.toggle("mirrored", state.mirrored && state.facingMode === "user");
@@ -1308,8 +1373,18 @@
       el.snowCanvas.classList.toggle("hidden", !state.showSnow);
       el.stringLightsBar.classList.toggle("hidden", !state.showSnow);
 
-      for (let i = 0; i < 6; i++) {
+      const pills = el.slotPills.querySelectorAll(".slot-pill");
+      pills.forEach((pill, idx) => {
+        const isFilled = Boolean(state.photos[idx]);
+        const isLocked = Boolean(isFilled && state.lockedSlots[idx]);
+        pill.classList.toggle("active", idx === state.selectedSlot);
+        pill.classList.toggle("filled", isFilled);
+        pill.classList.toggle("locked", isLocked);
+      });
+
+      for (let i = 0; i < count; i++) {
         const img = document.getElementById(`img-slot-${i}`);
+        if (!img) continue;
         const slot = img.parentElement;
         const placeholder = slot.querySelector(".slot-placeholder");
         const stampEl = document.getElementById(`stamp-${i}`);
@@ -1320,7 +1395,7 @@
         slot.classList.toggle("filled", isFilled);
         slot.classList.toggle("locked-slot", isLocked);
         slot.classList.toggle("selected-slot", state.selectedSlot === i);
-        stampEl.textContent = state.stamps[i];
+        stampEl.textContent = state.stamps[i] || DEFAULT_STAMPS[i % DEFAULT_STAMPS.length];
 
         if (isFilled) {
           img.src = state.photos[i];
@@ -1340,6 +1415,7 @@
       el.photostripPreview.className = [
         "photostrip",
         `theme-${state.theme}`,
+        `grid-${state.gridMode}`,
         state.showStamps ? "" : "no-stamps",
         state.fitContain ? "fit-contain" : ""
       ].filter(Boolean).join(" ");
@@ -1347,6 +1423,10 @@
       el.stripCaptionPreview.textContent = (state.caption || "MERRY CHRISTMAS • 2026").toUpperCase();
       el.themeBtns.forEach((btn) => btn.classList.toggle("active", btn.dataset.theme === state.theme));
     }
+
+    el.gridSizeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => setGridMode(btn.dataset.grid));
+    });
 
     el.toggleShareModeBtn.addEventListener("click", () => {
       el.partnerRoomPanel.classList.toggle("hidden");
@@ -1360,7 +1440,7 @@
 
     el.backToSoloBtn.addEventListener("click", () => {
       switchToSoloMode();
-      showToast("📱 Switched back to Solo 6-Photo Mode.");
+      showToast("📱 Switched back to Solo Mode.");
     });
 
     el.copyPartnerLinkBtn.addEventListener("click", async () => {
@@ -1376,18 +1456,11 @@
       toggleLockForSlot(state.selectedSlot);
     });
 
-    el.slotLockBtns.forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const idx = Number(btn.dataset.lockIdx);
-        toggleLockForSlot(idx);
-      });
-    });
-
     el.clearAllPhotosBtn.addEventListener("click", async () => {
-      state.photos = state.photos.map((photo, idx) => (state.lockedSlots[idx] ? photo : null));
-      const nextUnlocked = state.photos.findIndex((_, idx) => !state.lockedSlots[idx]);
-      if (nextUnlocked !== -1) state.selectedSlot = nextUnlocked;
+      const count = getActiveSlotCount();
+      state.photos = state.photos.map((photo, idx) => (idx < count && state.lockedSlots[idx] ? photo : null));
+      const nextUnlocked = Array.from({ length: count }, (_, idx) => idx).find((idx) => !state.lockedSlots[idx]);
+      if (nextUnlocked !== undefined) state.selectedSlot = nextUnlocked;
       renderAll();
       if (state.sharedMode) await syncRoomToFirestore();
       showToast("🗑️ Cleared unlocked frames (locked frames kept safe).");
@@ -1403,14 +1476,6 @@
       renderAll();
       if (state.sharedMode) await syncRoomToFirestore();
       showToast(`Cleared Frame ${idx + 1}`);
-    });
-
-    el.slotPills.forEach((pill, idx) => pill.addEventListener("click", () => { state.selectedSlot = idx; renderAll(); }));
-    el.photoSlots.forEach((slot) => {
-      slot.addEventListener("click", () => {
-        state.selectedSlot = Number(slot.dataset.index);
-        renderAll();
-      });
     });
 
     el.filterChips.forEach((chip) => {
@@ -1442,7 +1507,7 @@
     });
 
     el.resetSlotStickerBtn.addEventListener("click", () => {
-      state.stamps[state.selectedSlot] = DEFAULT_STAMPS[state.selectedSlot];
+      state.stamps[state.selectedSlot] = DEFAULT_STAMPS[state.selectedSlot % DEFAULT_STAMPS.length];
       renderAll();
       syncRoomToFirestore();
     });
@@ -1501,6 +1566,7 @@
       animateSnow();
     }
 
+    buildDynamicSlots();
     initDecorations();
     if (state.sharedMode && state.roomId) {
       activateRoom(state.roomId, isUser2, false);
