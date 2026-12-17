@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f291e" />
-  <title>North Pole Photo Booth • BY REACH</title>
+  <title>North Pole Photo Booth • Mobile-Fit & Adjustable Grid</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -668,7 +668,7 @@
       <div class="brand">
         <span class="brand-crest">🎄</span>
         <div>
-          <h1 class="brand-title">North Pole Photo Booth- BY REACH</h1>
+          <h1 class="brand-title">North Pole Photo Booth</h1>
           <p id="modeSubtitle" class="brand-subtitle">Solo 2×3 Grid (6 Photos) • Shoot All Here</p>
         </div>
       </div>
@@ -829,7 +829,7 @@
         </div>
 
         <div id="photostripPreview" class="photostrip theme-cream grid-2x3" data-theme="cream">
-          <div id="stripTopOrnament" class="strip-top-ornament">✦ NORTH POLE FILM CO. • BY REACH ✦</div>
+          <div id="stripTopOrnament" class="strip-top-ornament">✦ NORTH POLE FILM CO. • 2×3 EDITION ✦</div>
 
           <div class="strip-grid-wrap">
             <div id="stripGrid" class="strip-grid"></div>
@@ -837,7 +837,7 @@
 
           <div class="strip-footer">
             <div id="stripCaptionPreview" class="strip-caption">MERRY CHRISTMAS • 2026</div>
-            <div id="stripMetaDate" class="strip-date">BY REACH STUDIO</div>
+            <div id="stripMetaDate" class="strip-date">DEC 2026 • 2×3 STUDIO</div>
           </div>
         </div>
 
@@ -847,8 +847,8 @@
   </main>
 
   <footer class="end-instagram-bar">
-    <a id="instagramLinkBtn" class="btn btn-instagram" href="https://www.instagram.com/still_reachin2you/" target="_blank" rel="noopener noreferrer">
-      🅾 THE AUTHOR
+    <a id="instagramLinkBtn" class="btn btn-instagram" href="https://www.instagram.com/your_target_handle/" target="_blank" rel="noopener noreferrer">
+      📸 Instagram
     </a>
   </footer>
 
@@ -858,7 +858,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    const INSTAGRAM_TARGET_URL = "https://www.instagram.com/still_reachin2you/";
+    const INSTAGRAM_TARGET_URL = "https://www.instagram.com/your_target_handle/";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDwGIHFHn2UV0BhzaUtPKGg6YTfhgaVUYQ",
@@ -991,6 +991,50 @@
       return (GRID_CONFIGS[state.gridMode] || GRID_CONFIGS["2x3"]).count;
     }
 
+    function findEmptySlot(startAfterIdx = -1, restrictToRoleRange = false) {
+      const count = getActiveSlotCount();
+      let candidateIndices = Array.from({ length: count }, (_, i) => i);
+
+      if (restrictToRoleRange && state.sharedMode) {
+        const half = Math.ceil(count / 2);
+        candidateIndices = state.userSlot === "user2"
+          ? Array.from({ length: count - half }, (_, k) => half + k)
+          : Array.from({ length: half }, (_, k) => k);
+      }
+
+      if (candidateIndices.length === 0) return -1;
+
+      const startPos = candidateIndices.indexOf(startAfterIdx);
+      const ordered = startPos === -1
+        ? candidateIndices
+        : [
+            ...candidateIndices.slice(startPos + 1),
+            ...candidateIndices.slice(0, startPos + 1)
+          ];
+
+      const emptyUnlocked = ordered.find((idx) => !state.photos[idx] && !state.lockedSlots[idx]);
+      if (emptyUnlocked !== undefined) return emptyUnlocked;
+
+      const anyEmpty = ordered.find((idx) => !state.photos[idx]);
+      return anyEmpty !== undefined ? anyEmpty : -1;
+    }
+
+    function autoSelectEmptySlot(startAfterIdx = -1) {
+      const nextEmpty = findEmptySlot(startAfterIdx, state.sharedMode);
+      if (nextEmpty !== -1) {
+        state.selectedSlot = nextEmpty;
+        return true;
+      }
+      if (state.sharedMode) {
+        const fallbackEmpty = findEmptySlot(startAfterIdx, false);
+        if (fallbackEmpty !== -1) {
+          state.selectedSlot = fallbackEmpty;
+          return true;
+        }
+      }
+      return false;
+    }
+
     function buildDynamicSlots() {
       const count = getActiveSlotCount();
       el.slotPills.innerHTML = "";
@@ -1037,6 +1081,9 @@
         state.selectedSlot = 0;
       }
       buildDynamicSlots();
+      if (state.photos[state.selectedSlot]) {
+        autoSelectEmptySlot(-1);
+      }
       renderAll();
       if (state.sharedMode) {
         syncRoomToFirestore();
@@ -1065,6 +1112,7 @@
       state.roomId = null;
       state.userSlot = "user1";
       state.selectedSlot = 0;
+      autoSelectEmptySlot(-1);
 
       const cleanUrl = new URL(window.location.href);
       cleanUrl.searchParams.delete("room");
@@ -1088,6 +1136,7 @@
       state.roomId = cleanCode;
       state.userSlot = asUser2 ? "user2" : "user1";
       state.selectedSlot = asUser2 ? Math.min(3, getActiveSlotCount() - 1) : 0;
+      autoSelectEmptySlot(state.selectedSlot - 1);
 
       const nextUrl = new URL(window.location.href);
       nextUrl.searchParams.delete("session");
@@ -1172,6 +1221,9 @@
             state.showStamps = data.showStamps;
             el.stampsToggle.checked = data.showStamps;
           }
+          if (state.photos[state.selectedSlot]) {
+            autoSelectEmptySlot(state.selectedSlot);
+          }
           renderAll();
         },
         (error) => {
@@ -1203,7 +1255,7 @@
       try {
         state.stream = await navigator.mediaDevices.getUserMedia({
           audio: false,
-          video: { facingMode: { ideal: state.facingMode }, width: { ideal: 960 }, height: { ideal: 720 } }
+          video: { facingMode: { ideal: state.facingMode }, width: { ideal: 1280 }, height: { ideal: 960 } }
         });
         el.video.srcObject = state.stream;
         await el.video.play();
@@ -1233,6 +1285,13 @@
       return false;
     }
 
+    function getCaptureEncodingSettings() {
+      if (state.sharedMode) {
+        return { width: 640, height: 480, quality: 0.72 };
+      }
+      return { width: 960, height: 720, quality: 0.85 };
+    }
+
     function triggerShutter(withCountdown = true) {
       if (state.isCountingDown || isSelectedSlotLocked()) return;
       if (!withCountdown) { captureFrame(); return; }
@@ -1259,15 +1318,16 @@
       el.flashOverlay.classList.add("flash");
       setTimeout(() => el.flashOverlay.classList.remove("flash"), 80);
 
+      const { width, height, quality } = getCaptureEncodingSettings();
       const canvas = document.createElement("canvas");
-      canvas.width = 480;
-      canvas.height = 360;
+      canvas.width = width;
+      canvas.height = height;
       const ctx = canvas.getContext("2d");
       ctx.filter = FILTERS[state.filter] || "none";
 
       if (state.stream && el.video.readyState >= 2) {
-        const vw = el.video.videoWidth || 480;
-        const vh = el.video.videoHeight || 360;
+        const vw = el.video.videoWidth || width;
+        const vh = el.video.videoHeight || height;
         const targetRatio = 4 / 3;
         let sx = 0, sy = 0, sw = vw, sh = vh;
         if (vw / vh > targetRatio) { sw = vh * targetRatio; sx = (vw - sw) / 2; }
@@ -1285,7 +1345,7 @@
         return;
       }
 
-      storeFrameDataUrl(canvas.toDataURL("image/jpeg", 0.58));
+      storeFrameDataUrl(canvas.toDataURL("image/jpeg", quality));
     }
 
     function handleFileUpload(file) {
@@ -1294,17 +1354,18 @@
       reader.onload = (e) => {
         const img = new Image();
         img.onload = () => {
+          const { width, height, quality } = getCaptureEncodingSettings();
           const canvas = document.createElement("canvas");
-          canvas.width = 480;
-          canvas.height = 360;
+          canvas.width = width;
+          canvas.height = height;
           const ctx = canvas.getContext("2d");
           ctx.filter = FILTERS[state.filter] || "none";
           const targetRatio = 4 / 3;
           let sx = 0, sy = 0, sw = img.width, sh = img.height;
           if (img.width / img.height > targetRatio) { sw = img.height * targetRatio; sx = (img.width - sw) / 2; }
           else { sh = img.width / targetRatio; sy = (img.height - sh) / 2; }
-          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 480, 360);
-          storeFrameDataUrl(canvas.toDataURL("image/jpeg", 0.58));
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, width, height);
+          storeFrameDataUrl(canvas.toDataURL("image/jpeg", quality));
         };
         img.src = e.target.result;
       };
@@ -1325,34 +1386,15 @@
     }
 
     function advanceSlotAfterCapture(justCaptured) {
-      const count = getActiveSlotCount();
-      if (!state.sharedMode) {
-        for (let offset = 1; offset <= count; offset++) {
-          const idx = (justCaptured + offset) % count;
-          if (!state.photos[idx] && !state.lockedSlots[idx]) {
-            state.selectedSlot = idx;
-            return;
-          }
-        }
-        for (let offset = 1; offset <= count; offset++) {
-          const idx = (justCaptured + offset) % count;
-          if (!state.lockedSlots[idx]) {
-            state.selectedSlot = idx;
-            return;
-          }
-        }
-        return;
-      }
+      if (autoSelectEmptySlot(justCaptured)) return;
 
-      const half = Math.ceil(count / 2);
-      const range = state.userSlot === "user2"
-        ? Array.from({ length: count - half }, (_, k) => half + k)
-        : Array.from({ length: half }, (_, k) => k);
-      const nextInRange = range.find(
-        (i) => i !== justCaptured && !state.photos[i] && !state.lockedSlots[i]
-      );
-      if (nextInRange !== undefined) {
-        state.selectedSlot = nextInRange;
+      const count = getActiveSlotCount();
+      for (let offset = 1; offset <= count; offset++) {
+        const idx = (justCaptured + offset) % count;
+        if (!state.lockedSlots[idx]) {
+          state.selectedSlot = idx;
+          return;
+        }
       }
     }
 
@@ -1523,7 +1565,7 @@
 
       el.previewGridLabel.textContent = `🎞️ ${cfg.label} PHOTO STRIP (${count})`;
       el.stripTopOrnament.textContent = `✦ NORTH POLE FILM CO. • ${cfg.label} EDITION ✦`;
-      el.stripMetaDate.textContent = `BY REACH • ${cfg.label} STUDIO`;
+      el.stripMetaDate.textContent = `DEC 2026 • ${cfg.label} STUDIO`;
 
       if (!state.sharedMode) {
         el.modeSubtitle.textContent = `Solo ${cfg.label} Grid (${count} Photos) • Shoot All Here`;
@@ -1531,7 +1573,7 @@
         el.roleBadge.textContent = `Solo • ${count} Slots`;
         el.roleBadge.className = "role-badge";
         el.slotDesc.innerHTML =
-          `Using <strong>${cfg.label} (${count} frames)</strong>. Snap photos here and tap <strong>🔓/🔒</strong> on any finished frame to lock it against overwrites or reset.`;
+          `Using <strong>${cfg.label} (${count} frames)</strong>. Empty slots auto-select next; tap <strong>🔓/🔒</strong> on any finished frame to lock it.`;
       } else {
         const isSecondUser = state.userSlot === "user2";
         el.modeSubtitle.textContent = `Room #${state.roomId || ""} • ${cfg.label} Shared Mode`;
@@ -1539,7 +1581,7 @@
         el.roleBadge.textContent = isSecondUser ? `User 2 • ${cfg.label}` : `User 1 • ${cfg.label}`;
         el.roleBadge.className = "role-badge shared";
         el.slotDesc.textContent = isSecondUser
-          ? `Connected to Room #${state.roomId} (${cfg.label}). Take or upload photos and lock frames you want to keep.`
+          ? `Connected to Room #${state.roomId} (${cfg.label}). Empty slots auto-select; lock frames you want to keep.`
           : `Room #${state.roomId} active (${cfg.label}). Share the User 2 link below so your partner joins this exact room.`;
       }
 
@@ -1648,8 +1690,7 @@
     el.clearAllPhotosBtn.addEventListener("click", async () => {
       const count = getActiveSlotCount();
       state.photos = state.photos.map((photo, idx) => (idx < count && state.lockedSlots[idx] ? photo : null));
-      const nextUnlocked = Array.from({ length: count }, (_, idx) => idx).find((idx) => !state.lockedSlots[idx]);
-      if (nextUnlocked !== undefined) state.selectedSlot = nextUnlocked;
+      autoSelectEmptySlot(-1);
       renderAll();
       if (state.sharedMode) await syncRoomToFirestore();
       showToast("🗑️ Cleared unlocked frames (locked frames kept safe).");
@@ -1662,6 +1703,7 @@
       const idx = state.selectedSlot;
       state.photos[idx] = null;
       state.lockedSlots[idx] = false;
+      state.selectedSlot = idx;
       renderAll();
       if (state.sharedMode) await syncRoomToFirestore();
       showToast(`Cleared Frame ${idx + 1}`);
@@ -1756,6 +1798,7 @@
     }
 
     buildDynamicSlots();
+    autoSelectEmptySlot(-1);
     initDecorations();
     if (state.sharedMode && state.roomId) {
       activateRoom(state.roomId, isUser2, false);
