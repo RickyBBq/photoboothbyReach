@@ -776,7 +776,7 @@
 
         <div class="form-row">
           <label for="captionInput" class="field-label">Holiday Caption</label>
-          <input type="text" id="captionInput" maxlength="34" value="MERRY CHRISTMAS • 2026" placeholder="MERRY CHRISTMAS • 2026" />
+          <input type="text" id="captionInput" maxlength="34" value="MERRY CHRISTMAS " placeholder="MERRY CHRISTMAS " />
         </div>
 
         <div class="form-row">
@@ -829,14 +829,14 @@
         </div>
 
         <div id="photostripPreview" class="photostrip theme-cream grid-2x3" data-theme="cream">
-          <div id="stripTopOrnament" class="strip-top-ornament">✦ NORTH POLE FILM CO. • 2×3 EDITION ✦</div>
+          <div id="stripTopOrnament" class="strip-top-ornament">✦ NORTH POLE FILM ✦</div>
 
           <div class="strip-grid-wrap">
             <div id="stripGrid" class="strip-grid"></div>
           </div>
 
           <div class="strip-footer">
-            <div id="stripCaptionPreview" class="strip-caption">MERRY CHRISTMAS • 2026</div>
+            <div id="stripCaptionPreview" class="strip-caption">MERRY CHRISTMAS </div>
             <div id="stripMetaDate" class="strip-date">by REACH • STUDIO</div>
           </div>
         </div>
@@ -1464,7 +1464,7 @@
       }
 
       ctx.fillStyle = primaryText; ctx.font = "900 40px 'Cinzel Decorative', Georgia, serif";
-      ctx.fillText((state.caption || "MERRY CHRISTMAS • 2026").toUpperCase(), W / 2, 1335);
+      ctx.fillText((state.caption || "MERRY CHRISTMAS ").toUpperCase(), W / 2, 1335);
 
       ctx.fillStyle = accentText; ctx.font = "600 20px 'Plus Jakarta Sans', sans-serif";
       const tag = state.sharedMode && state.roomId ? `ROOM #${state.roomId}` : "SOLO";
@@ -1565,7 +1565,7 @@
 
       el.previewGridLabel.textContent = `🎞️ ${cfg.label} PHOTO STRIP (${count})`;
       el.stripTopOrnament.textContent = `✦ NORTH POLE FILM CO. • ${cfg.label} EDITION ✦`;
-      el.stripMetaDate.textContent = `DEC 2026 • ${cfg.label} STUDIO`;
+      el.stripMetaDate.textContent = `BY REACH2U • ${cfg.label} STUDIO`;
 
       if (!state.sharedMode) {
         el.modeSubtitle.textContent = `Solo ${cfg.label} Grid (${count} Photos) • Shoot All Here`;
